@@ -9,6 +9,8 @@ final class CaptureController: @unchecked Sendable {
         var recordContent = false
         var paused = false
         var forceChromium = false
+        /// Writes a numbers-only decision log for diagnosing miscounts.
+        var trace = false
     }
 
     /// Which layer is in effect for an app, for the diagnostics page.
@@ -33,6 +35,7 @@ final class CaptureController: @unchecked Sendable {
     private var accessibilityTrusted = false
     private var settleWork: DispatchWorkItem?
     private var compositionWork: DispatchWorkItem?
+    private var followUpWork: [DispatchWorkItem] = []
     private var firstUnsettledKey: TimeInterval?
     private var timer: DispatchSourceTimer?
     private var diagnostics: [String: Diagnostic] = [:]
@@ -46,6 +49,7 @@ final class CaptureController: @unchecked Sendable {
     static let quickSettleDelay: TimeInterval = 0.03
     static let maxSettleWait: TimeInterval = 1.0
     static let compositionTimeout: TimeInterval = 3
+    static let returnFollowUps: [TimeInterval] = [0.25, 1.0]
     static let flushInterval: TimeInterval = 3
 
     init(store: Store, onFlush: @escaping @Sendable () -> Void) {
@@ -64,6 +68,7 @@ final class CaptureController: @unchecked Sendable {
         focusObserver?.watch(pid: context.current.pid)
         tap = EventTapSource { [weak self] raw in
             guard let self else { return }
+            self.context?.noteKey()
             self.queue.async { self.handle(raw) }
         }
         startFlushTimer()
@@ -95,6 +100,7 @@ final class CaptureController: @unchecked Sendable {
             let wasPaused = self.options.paused
             self.options = new
             self.aggregator.recordContent = new.recordContent
+            self.engine.traceEnabled = new.trace
             if new.recordContent && self.cipher == nil {
                 self.cipher = (try? KeychainKey.loadOrCreate()).map(ContentCipher.init(keyData:))
             }
@@ -104,6 +110,8 @@ final class CaptureController: @unchecked Sendable {
                 // never show up in a later diff.
                 self.settleWork?.cancel()
                 self.compositionWork?.cancel()
+                self.followUpWork.forEach { $0.cancel() }
+                self.followUpWork = []
                 self.firstUnsettledKey = nil
                 self.aggregator.add(self.engine.focusChanged(to: .unavailable))
                 self.flush()
@@ -139,7 +147,8 @@ final class CaptureController: @unchecked Sendable {
     }
 
     private func handle(_ raw: EventTapSource.RawKey) {
-        guard !options.paused, let ctx = context?.current else { return }
+        guard !options.paused, var ctx = context?.current, let context else { return }
+        ctx.inputSource = context.liveInputSource()
         var mods: KeyClassifier.Modifiers = []
         if raw.flags.contains(.maskCommand) { mods.insert(.command) }
         if raw.flags.contains(.maskShift) { mods.insert(.shift) }
@@ -149,7 +158,7 @@ final class CaptureController: @unchecked Sendable {
         let event = KeyEvent(time: raw.time, keyCode: raw.keyCode, keyClass: cls.keyClass, shortcut: cls.shortcut,
                              isCommandChord: cls.isCommandChord, isRepeat: raw.isRepeat,
                              bundleID: ctx.bundleID, inputSource: ctx.inputSource)
-        aggregator.add(engine.key(event))
+        record(engine.key(event), ctx)
 
         if namedApps.insert(ctx.bundleID).inserted, !ctx.appName.isEmpty {
             try? store.setAppName(bundleID: ctx.bundleID, name: ctx.appName)
@@ -162,10 +171,45 @@ final class CaptureController: @unchecked Sendable {
         // Read the field once typing pauses — at once after keys that may make
         // the field disappear — but never leave a long burst unread.
         let urgent = cls.keyClass == .returnKey || cls.keyClass == .tab || cls.keyClass == .escape
+        followUpWork.forEach { $0.cancel() }
+        followUpWork = []
+        if cls.keyClass == .returnKey {
+            // Apps that send on Return often empty the field a little later. Look
+            // again so that is seen as the app's doing, not mixed into the next typing.
+            for delay in CaptureController.returnFollowUps {
+                let work = DispatchWorkItem { [weak self] in self?.settle() }
+                followUpWork.append(work)
+                queue.asyncAfter(deadline: .now() + delay, execute: work)
+            }
+        }
         let first = firstUnsettledKey ?? raw.time
         firstUnsettledKey = first
         let overdue = raw.time - first > CaptureController.maxSettleWait
         scheduleSettle(after: urgent || overdue ? CaptureController.quickSettleDelay : CaptureController.settleDelay)
+    }
+
+    private func record(_ output: EngineOutput, _ ctx: SystemContext.Snapshot) {
+        aggregator.add(output)
+        if !output.trace.isEmpty { writeTrace(output.trace, ctx) }
+    }
+
+    /// Appends to the diagnostic log (only when the hidden `traceEnabled` default is set).
+    /// Lines hold rule names and numbers; typed text is never written.
+    private func writeTrace(_ lines: [String], _ ctx: SystemContext.Snapshot) {
+        guard options.trace, let path = try? AppState.tracePath() else { return }
+        // Keep the log from growing without bound: start over past 5 MB.
+        if let size = (try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? Int, size > 5 << 20 {
+            try? FileManager.default.removeItem(atPath: path)
+        }
+        let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
+        let text = lines.map { "\(stamp) \(ctx.bundleID) \($0)\n" }.joined()
+        if let handle = FileHandle(forWritingAtPath: path) {
+            handle.seekToEndOfFile()
+            handle.write(Data(text.utf8))
+            try? handle.close()
+        } else {
+            FileManager.default.createFile(atPath: path, contents: Data(text.utf8), attributes: [.posixPermissions: 0o600])
+        }
     }
 
     private func scheduleSettle(after delay: TimeInterval) {
@@ -180,7 +224,8 @@ final class CaptureController: @unchecked Sendable {
         firstUnsettledKey = nil
         guard !options.paused, let ctx = context?.current else { return }
         let reading = reader.read(pid: ctx.pid, bundleID: ctx.bundleID, forceChromium: options.forceChromium)
-        aggregator.add(engine.snapshot(reading.snapshot))
+        if options.trace { writeTrace(["settle read=\(reading.reason.rawValue)"], ctx) }
+        record(engine.snapshot(reading.snapshot), ctx)
         note(ctx, reason: reading.reason)
 
         if engine.isComposing {
@@ -214,6 +259,8 @@ final class CaptureController: @unchecked Sendable {
 
     private func takeBaseline() {
         settleWork?.cancel()
+        followUpWork.forEach { $0.cancel() }
+        followUpWork = []
         compositionWork?.cancel()
         firstUnsettledKey = nil
         guard !options.paused else { return }
@@ -224,8 +271,9 @@ final class CaptureController: @unchecked Sendable {
         // One read serves both purposes: if focus has not really moved it settles
         // the keys still pending; either way it becomes the new "before" picture.
         let reading = reader.read(pid: ctx.pid, bundleID: ctx.bundleID, forceChromium: options.forceChromium)
-        aggregator.add(engine.snapshot(reading.snapshot))
-        aggregator.add(engine.focusChanged(to: reading.snapshot))
+        if options.trace { writeTrace(["focus read=\(reading.reason.rawValue)"], ctx) }
+        record(engine.snapshot(reading.snapshot), ctx)
+        record(engine.focusChanged(to: reading.snapshot), ctx)
     }
 
     /// Re-installs the focus observer, e.g. once Accessibility has been granted.

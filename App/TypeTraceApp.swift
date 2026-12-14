@@ -11,8 +11,6 @@ struct TypeTraceApp: App {
             MainWindow()
                 .environment(state)
                 .environment(\.locale, state.locale)
-                .onAppear { AppDelegate.setDockVisible(true) }
-                .onDisappear { AppDelegate.setDockVisible(false) }
         }
         .defaultSize(width: 1040, height: 720)
         .windowStyle(.hiddenTitleBar)
@@ -33,12 +31,6 @@ enum WindowID {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// TypeTrace lives in the menu bar; it only shows in the Dock while its window is open.
-    @MainActor static func setDockVisible(_ visible: Bool) {
-        NSApp.setActivationPolicy(visible ? .regular : .accessory)
-        if visible { NSApp.activate(ignoringOtherApps: true) }
-    }
-
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let i = CommandLine.arguments.firstIndex(of: "--screenshots"), CommandLine.arguments.count > i + 1 {
             let directory = CommandLine.arguments[i + 1]
@@ -46,7 +38,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 await Screenshotter.run(state: AppState.shared, directory: directory)
                 NSApp.terminate(nil)
             }
+            return
         }
+        // TypeTrace lives in the menu bar. It shows in the Dock only while one of
+        // its own windows is open, so watch windows rather than SwiftUI view lifetimes.
+        let center = NotificationCenter.default
+        for name in [NSWindow.didBecomeKeyNotification, NSWindow.didBecomeMainNotification,
+                     NSWindow.willCloseNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { note in
+                let closing = name == NSWindow.willCloseNotification ? note.object as? NSWindow : nil
+                MainActor.assumeIsolated { AppDelegate.updateDock(closing: closing) }
+            }
+        }
+        // The first window may already be up before the observers were added.
+        DispatchQueue.main.async { AppDelegate.updateDock(closing: nil) }
+        // Started at login: stay out of the way, no window.
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        if event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem {
+            AppDelegate.launchedAtLogin = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                for window in NSApp.windows where AppDelegate.isAppWindow(window) { window.close() }
+                AppDelegate.launchedAtLogin = false
+                AppDelegate.updateDock(closing: nil)
+            }
+        }
+    }
+
+    @MainActor static func isAppWindow(_ window: NSWindow) -> Bool {
+        window.level == .normal && window.canBecomeMain && !(window is NSPanel)
+    }
+
+    /// True for the first moments after a login launch, while the window SwiftUI
+    /// opens by default is being closed again: no Dock icon, no stealing focus.
+    @MainActor static var launchedAtLogin = false
+
+    @MainActor static func updateDock(closing: NSWindow?) {
+        if launchedAtLogin { return }
+        let hasWindow = NSApp.windows.contains {
+            $0 !== closing && isAppWindow($0) && ($0.isVisible || $0.isMiniaturized)
+        }
+        let policy: NSApplication.ActivationPolicy = hasWindow ? .regular : .accessory
+        guard NSApp.activationPolicy() != policy else { return }
+        NSApp.setActivationPolicy(policy)
+        if hasWindow { NSApp.activate(ignoringOtherApps: true) }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

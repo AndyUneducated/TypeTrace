@@ -361,10 +361,12 @@ common apps, and the pinyin syllable table source.
 
 All six milestones are implemented and pushed. Differences from the plan above:
 
-- **Not field-verified.** Live capture needs permissions only the owner can
-  grant; it has been exercised with synthetic events (68 test functions) and the
-  app has been launched, but not checked against real apps and input methods.
-  For that reason no 1.0 release or binary has been published.
+- **Field-verified in part (0.9.2).** Live capture was checked with automated
+  typing (`tools/livetest`) in TextEdit and Chrome against the real field
+  contents. That found and fixed: stale input-source detection in a background
+  app (now read from the `AppleSelectedInputSources` preference on every key),
+  characters typed and backspaced between two reads, and chat fields emptied
+  after Return. Other apps and third-party input methods are still unchecked.
 - **Large fields** fall back to the estimate above 65,536 characters instead
   of using windowed `AXStringForRange` reads.
 - **Per-device filter** is stored and queryable (`allDevices:`) but the

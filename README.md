@@ -28,13 +28,13 @@
   <img src="docs/images/today-light-en.png" width="820" alt="Today">
 </p>
 
-> **Status: 0.9 — feature complete, live capture not yet field-verified.**
-> Everything downstream of the keyboard (engine, storage, analysis, backup) is
-> covered by 68 test functions. Reading keys and text from other apps needs two
-> macOS permissions that only a person can grant, so capture across real apps
-> and input methods still has to be confirmed on a real Mac
-> (see [Verifying capture](#verifying-capture)). A preview build is on the
-> [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) page.
+> **Status: 0.9 preview.**
+> The engine, storage, analysis and backup are covered by 80 test functions.
+> Live capture has been checked on a real Mac with automated typing: more than
+> 20 scenarios in TextEdit and Chrome, each compared with what actually landed
+> in the field. Other apps (WeChat and friends) and third-party input methods
+> have not been checked one by one; see [Verifying capture](#verifying-capture).
+> Download from [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest).
 
 ## What it does
 
@@ -274,7 +274,7 @@ TypeTrace sees your keyboard, so the rules are strict and enforced where possibl
 
 ## Install
 
-1. Download `TypeTrace-0.9.1.zip` from [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest), unzip it and drag `TypeTrace.app` to Applications.
+1. Download `TypeTrace-0.9.2.zip` from [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest), unzip it and drag `TypeTrace.app` to Applications.
 2. The first time you open it, macOS blocks it because this build is not notarized by Apple. Open *System Settings → Privacy & Security* and click **Open Anyway** near the bottom.
 3. Grant Input Monitoring and Accessibility when asked.
 
@@ -317,6 +317,16 @@ build/Build/Products/Debug/TypeTrace.app/Contents/MacOS/TypeTrace --demo
 ## Verifying capture
 
 After granting both permissions, open **Settings → Capture diagnostics**. Type a little in each app you care about; the list shows which layer is in effect per app and, if it is an estimate, why. Worth checking: Notes, Safari, Chrome, VS Code, WeChat, Feishu / Slack, Terminal — each with your Chinese input method.
+
+If an app's numbers look wrong, turn on the diagnostic log. It records numbers and the names of the rules applied, never anything you typed:
+
+```bash
+defaults write dev.typetrace.app traceEnabled -bool YES
+```
+
+Restart TypeTrace; the log is written to `~/Library/Application Support/TypeTrace/trace.log`. Turn it off again with `defaults delete dev.typetrace.app traceEnabled`.
+
+`tools/livetest` is the driver used for live testing: it types known keys into one chosen app and reads back what actually landed in the field, for comparison with TypeTrace's counters.
 
 Known limits:
 

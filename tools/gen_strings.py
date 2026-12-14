@@ -131,7 +131,7 @@ ZH = {
 }
 
 # String literals that are not user-facing text.
-IGNORE = re.compile(r"^(.$|Korean$|Kotoeri$|Squirrel$|TCIM$|TypeTrace content key$|TypeTrace: |%|[a-z0-9_.\-/:]+$|x-apple|TypeTrace$|AX|English$|简体中文$|[A-Z][a-zA-Z]+\.[a-zA-Z.\-]+$)")
+IGNORE = re.compile(r"^(AppleSelectedInputSources$|Bundle ID$|Input Mode$|InputSourceKind$|Keyboard Input Method$|Keyboard Layout$|KeyboardLayout Name$|TypeTrace/|.$|Korean$|Kotoeri$|Squirrel$|TCIM$|TypeTrace content key$|TypeTrace: |%|[a-z0-9_.\-/:]+$|x-apple|TypeTrace$|AX|English$|简体中文$|[A-Z][a-zA-Z]+\.[a-zA-Z.\-]+$)")
 CHART_LABELS = {"Hour", "Kind", "Average", "Share", "Value", "Key", "Rate", "Count", "Time", "Length", "Date", "Series"}
 
 def used_strings():

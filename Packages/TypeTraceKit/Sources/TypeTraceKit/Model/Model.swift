@@ -199,6 +199,8 @@ public struct EngineOutput: Sendable {
     public var stats: [StatDelta] = []
     public var keys: [KeyStatDelta] = []
     public var content: [ContentPiece] = []
+    /// Decision notes for the optional diagnostic log. Numbers and rule names only, never text.
+    public var trace: [String] = []
 
     public init() {}
 
@@ -206,5 +208,6 @@ public struct EngineOutput: Sendable {
         stats += other.stats
         keys += other.keys
         content += other.content
+        trace += other.trace
     }
 }

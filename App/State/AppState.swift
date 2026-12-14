@@ -147,8 +147,14 @@ final class AppState {
         return dir.appendingPathComponent("typetrace.sqlite").path
     }
 
+    nonisolated static func tracePath() throws -> String {
+        try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            .appendingPathComponent("TypeTrace/trace.log").path
+    }
+
     private var options: CaptureController.Options {
-        .init(precise: preciseEnabled, recordContent: recordContent, paused: paused, forceChromium: forceChromium)
+        .init(precise: preciseEnabled, recordContent: recordContent, paused: paused, forceChromium: forceChromium,
+              trace: defaults.bool(forKey: "traceEnabled"))
     }
 
     private func save(_ key: String, _ value: Bool) { defaults.set(value, forKey: key) }

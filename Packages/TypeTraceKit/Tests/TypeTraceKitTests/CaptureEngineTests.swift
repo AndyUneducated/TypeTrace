@@ -162,6 +162,45 @@ import Testing
         #expect(blamed.map(\.keyCode) == [Typist.codes["p"]!])
     }
 
+    @Test func quickCorrectionInsideOneSnapshotWindowIsCounted() {
+        // "hello" then two backspaces, all before the field is read: only "hel" is visible.
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("hello") + [typist.backspace(), typist.backspace()], into: &tally)
+        tally.add(engine.snapshot(field("hel")))
+        #expect(tally.chars == CharCounts(latin: 5))
+        #expect(tally.backspaces == 2 && tally.deleted == 2 && tally.estimated == 2)
+    }
+
+    @Test func typedAndFullyErasedBeforeAnySnapshot() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("keep")))
+        engine.type(typist.letters("ab") + [typist.backspace(), typist.backspace()], into: &tally)
+        tally.add(engine.snapshot(field("keep")))
+        #expect(tally.chars == CharCounts(latin: 2) && tally.deleted == 2)
+    }
+
+    @Test func quickCorrectionThatAlsoRemovesOlderText() {
+        // "c" typed, then two backspaces: the new "c" and the older "b" are gone.
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("ab")))
+        engine.type(typist.letters("c") + [typist.backspace(), typist.backspace()], into: &tally)
+        tally.add(engine.snapshot(field("a")))
+        #expect(tally.chars == CharCounts(latin: 1) && tally.deleted == 2)
+    }
+
+    @Test func plainBackspaceIsNotDoubleCounted() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("hello")))
+        engine.type([typist.backspace(), typist.backspace()], into: &tally)
+        tally.add(engine.snapshot(field("hel")))
+        #expect(tally.chars.total == 0 && tally.deleted == 2 && tally.estimated == 0)
+    }
+
     @Test func selectionReplaceCountsBoth() {
         var engine = CaptureEngine()
         var typist = Typist(), tally = Tally()
@@ -199,6 +238,81 @@ import Testing
         #expect(tally.chars == CharCounts(latin: 6))
     }
 
+    @Test func fieldClearedAfterReturnWithSharedLetters() {
+        // Seen live: "hello" sent, then "yo" typed. The two share a final "o".
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("hello"), into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        engine.type([typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        engine.type(typist.letters("yo"), into: &tally)
+        tally.add(engine.snapshot(field("yo")))
+        #expect(tally.deleted == 0)
+        #expect(tally.chars == CharCounts(latin: 7))
+    }
+
+    @Test func fieldSeenEmptyOnAFollowUpReadAfterReturn() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("hello"), into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        engine.type([typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        tally.add(engine.snapshot(field("")))          // the follow-up read
+        engine.type(typist.letters("yo"), into: &tally)
+        tally.add(engine.snapshot(field("yo")))
+        #expect(tally.deleted == 0 && tally.chars == CharCounts(latin: 7))
+    }
+
+    @Test func returnInAMultiLineEditorDoesNotHideLaterDeletions() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("abc")))
+        engine.type([typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("abc\n")))
+        engine.type(typist.letters("x"), into: &tally)
+        tally.add(engine.snapshot(field("abc\nx")))
+        // Select the tail with the mouse and type over it: a real replacement (c and x; the newline is whitespace).
+        engine.type(typist.letters("y"), into: &tally)
+        tally.add(engine.snapshot(field("aby")))
+        #expect(tally.deleted == 2)
+    }
+
+    @Test func longAfterReturnAReplacementIsADeletionAgain() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("hello")))
+        engine.type([typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        typist.time += 60
+        // A minute later the word is selected with the mouse and typed over.
+        engine.type(typist.letters("yo"), into: &tally)
+        tally.add(engine.snapshot(field("yo")))
+        #expect(tally.chars == CharCounts(latin: 1) && tally.deleted == 4)
+    }
+
+    @Test func correctedThenSentBeforeAnySnapshot() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("abc") + [typist.backspace(), typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("")))
+        #expect(tally.chars == CharCounts(latin: 3) && tally.deleted == 1 && tally.estimated == 3)
+    }
+
+    @Test func pinyinSyllableEstimateDoesNotInventCorrections() {
+        // Three syllables arrive as a two-character word, then one older character is deleted.
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("旧")))
+        engine.type(typist.letters("xianzai") + [typist.space(), typist.backspace(), typist.backspace(), typist.backspace()], into: &tally)
+        tally.add(engine.snapshot(field("")))
+        #expect(tally.estimated == 0)
+    }
+
     @Test func selectAllThenTypingStillCountsAsDeletion() {
         var engine = CaptureEngine()
         var typist = Typist(), tally = Tally()
@@ -206,6 +320,25 @@ import Testing
         engine.type([typist.event(0, .command)] + typist.letters("y"), into: &tally)
         tally.add(engine.snapshot(field("y")))
         #expect(tally.deleted == 5 && tally.chars == CharCounts(latin: 1))
+    }
+
+    @Test func sentBeforeAnySnapshotLeavingAnEmptyLine() {
+        // Seen live: the editor keeps a lone line break after sending.
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("abc") + [typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("\n")))
+        #expect(tally.chars == CharCounts(latin: 3) && tally.estimated == 3 && tally.deleted == 0)
+    }
+
+    @Test func typedLineThenReturnInAnEditorIsExact() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("abc") + [typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("abc\n")))
+        #expect(tally.chars == CharCounts(latin: 3) && tally.estimated == 0)
     }
 
     @Test func typedAndSentBeforeAnySnapshot() {

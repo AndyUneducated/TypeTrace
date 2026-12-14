@@ -27,11 +27,11 @@
   <img src="docs/images/today-dark-zh.png" width="820" alt="Today">
 </p>
 
-> **状态：0.9，功能已完成，实时采集尚未经过真机验证。**
-> 键盘之后的全部环节（引擎、存储、分析、备份）都有单元测试覆盖，共 68 个测试函数。
-> 但读取其他应用的按键和文字需要两项只能由人授予的 macOS 权限，
-> 所以在真实应用和输入法下的采集效果，仍需在真机上确认（见[验证采集](#验证采集)）。
-> 可在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载预览版。
+> **状态：0.9，预览版。**
+> 引擎、存储、分析和备份由 80 个测试函数覆盖。实时采集已在真机上用自动化按键做过对照测试
+> （TextEdit 和 Chrome 中共 20 多个场景，逐一与输入框实际内容比对）。
+> 微信等其他应用以及第三方输入法尚未逐一验证，见[验证采集](#验证采集)。
+> 可在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载。
 
 ## 功能
 
@@ -265,7 +265,7 @@ flowchart LR
 
 ## 安装
 
-1. 在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载 `TypeTrace-0.9.1.zip`，解压后把 `TypeTrace.app` 拖到「应用程序」。
+1. 在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载 `TypeTrace-0.9.2.zip`，解压后把 `TypeTrace.app` 拖到「应用程序」。
 2. 第一次打开时 macOS 会拦截，因为这个构建没有经过 Apple 公证。打开「系统设置 → 隐私与安全性」，在页面底部点击「仍要打开」。
 3. 按提示授予「输入监控」和「辅助功能」两项权限。
 
@@ -308,6 +308,16 @@ build/Build/Products/Debug/TypeTrace.app/Contents/MacOS/TypeTrace --demo
 ## 验证采集
 
 授予两项权限后，打开 **设置 → 采集诊断**。在你关心的每个应用里打几个字，列表会显示每个应用当前使用的是哪一层；如果是估算，还会说明原因。建议检查：备忘录、Safari、Chrome、VS Code、微信、飞书 / Slack、终端，并分别使用你的中文输入法。
+
+如果某个应用的数字看起来不对，可以打开诊断日志。它只记录数字和判断规则的名称，不含任何打字内容：
+
+```bash
+defaults write dev.typetrace.app traceEnabled -bool YES
+```
+
+重启字迹后，日志写在 `~/Library/Application Support/TypeTrace/trace.log`。用完后用 `defaults delete dev.typetrace.app traceEnabled` 关闭。
+
+`tools/livetest` 是实测用的驱动程序：向指定应用发送已知按键，再读回输入框里实际的内容，用来和字迹的统计对照。
 
 已知限制：
 
