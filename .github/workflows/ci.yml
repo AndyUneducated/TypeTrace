@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No networking code
+        run: tools/check_no_network.sh
+      - name: Core tests
+        run: swift test --package-path Packages/TypeTraceKit
+      - name: Build app
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project TypeTrace.xcodeproj -scheme TypeTrace -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build | tail -20

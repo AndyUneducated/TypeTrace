@@ -1,0 +1,55 @@
+name: TypeTrace
+options:
+  developmentLanguage: en
+  knownRegions: [en, zh-Hans]
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: "2N3PPB7FPD"
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+packages:
+  TypeTraceKit:
+    path: Packages/TypeTraceKit
+targets:
+  TypeTrace:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: TypeTraceKit
+    entitlements:
+      path: App/TypeTrace.entitlements
+      properties: {}
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: TypeTrace
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, zh-Hans]
+        LSApplicationCategoryType: public.app-category.productivity
+        # Menu bar app: no Dock icon until the main window is opened.
+        LSUIElement: true
+        NSHumanReadableCopyright: "© 2026 AndyUneducated. MIT License."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.typetrace.app
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_EMIT_LOC_STRINGS: YES
+schemes:
+  TypeTrace:
+    build:
+      targets:
+        TypeTrace: all
+    run:
+      config: Debug
+    test:
+      config: Debug
