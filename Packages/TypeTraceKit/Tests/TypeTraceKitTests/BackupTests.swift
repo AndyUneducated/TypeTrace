@@ -70,6 +70,10 @@ import Testing
         #expect(try store.totals(from: 0, to: 2_000_000_000) == before)
         #expect(before.keystrokes == 40)
         #expect(try store.textSegmentCount() == 1)
+        // A category chosen on this Mac is not overridden by the backup's.
+        try store.setAppCategory(bundleID: "com.apple.Notes", category: .chat)
+        try store.importPayload(old, cipher: cipherA)
+        #expect(try store.apps(from: 0, to: 2_000_000_000).first?.category == .chat)
     }
 
     @Test func erasedTextIsNotResurrectedByImport() throws {

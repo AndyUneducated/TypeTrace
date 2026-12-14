@@ -35,6 +35,7 @@ enum Route: String, CaseIterable, Identifiable {
 }
 
 struct MainWindow: View {
+    @Environment(AppState.self) private var state
     @State private var page: Route
 
     private let startUnlocked: Bool
@@ -65,6 +66,12 @@ struct MainWindow: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(minWidth: 900, minHeight: 580)
+        .onChange(of: state.requestedRoute) { _, route in
+            if let route {
+                page = route
+                state.requestedRoute = nil
+            }
+        }
         .background(Theme.Palette.pageFill)
         .toggleStyle(.switch)
         .ignoresSafeArea(.container, edges: .top)

@@ -151,8 +151,8 @@ extension Store {
                     update = "DO NOTHING"
                 case "app":
                     update = """
-                    DO UPDATE SET name = CASE WHEN excluded.name != '' THEN excluded.name ELSE name END,
-                        category = CASE WHEN excluded.user_set = 1 THEN excluded.category ELSE category END,
+                    DO UPDATE SET name = CASE WHEN name = '' THEN excluded.name ELSE name END,
+                        category = CASE WHEN user_set = 0 AND excluded.user_set = 1 THEN excluded.category ELSE category END,
                         user_set = MAX(user_set, excluded.user_set)
                     """
                 case "session":

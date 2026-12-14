@@ -118,7 +118,7 @@ enum Series {
             var month = interval.start
             while month < interval.end {
                 let next = calendar.date(byAdding: .month, value: 1, to: month) ?? interval.end
-                let first = dayNumber(month), last = dayNumber(next.addingTimeInterval(-86400))
+                let first = dayNumber(month), last = dayNumber(next.addingTimeInterval(-43200))
                 var sum = Bucket(index: first)
                 for d in days where d.index >= first && d.index <= last {
                     sum.keystrokes += d.keystrokes

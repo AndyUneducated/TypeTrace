@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: No networking code
         run: tools/check_no_network.sh
+      - name: Translations complete
+        run: python3 tools/gen_strings.py --check
       - name: Core tests
         run: swift test --package-path Packages/TypeTraceKit
       - name: Build app

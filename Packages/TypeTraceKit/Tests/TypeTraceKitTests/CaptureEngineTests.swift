@@ -215,6 +215,16 @@ import Testing
         #expect(tally.content.isEmpty)
     }
 
+    @Test func typingMixedWithAPasteIsNotStoredAsText() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("id") + [typist.paste()], into: &tally)
+        tally.add(engine.snapshot(field("idABC")))
+        #expect(tally.chars.total + tally.pasted == 5)
+        #expect(tally.content.allSatisfy { $0.inserted.isEmpty })
+    }
+
     @Test func undoIsIgnored() {
         var engine = CaptureEngine()
         var typist = Typist(), tally = Tally()

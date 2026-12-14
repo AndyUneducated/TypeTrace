@@ -1,6 +1,6 @@
 # TypeTrace (字迹) — Design
 
-Status: approved direction, revision 2 (after independent review) · 2026-12-13
+Status: implemented through M5 as version 0.9 (see section 13) · 2026-12-13
 
 ## 1. Intent
 
@@ -356,3 +356,24 @@ common apps, and the pinyin syllable table source.
 - Default text retention 90 days; session gap 30 s; active gap 5 s.
 - Commits authored as `AndyUneducated` with the GitHub no-reply address, so
   no personal e-mail is published in a public repository.
+
+## 13. Implementation status (0.9)
+
+All six milestones are implemented and pushed. Differences from the plan above:
+
+- **Not field-verified.** Live capture needs permissions only the owner can
+  grant; it has been exercised with synthetic events (66 test functions) and the
+  app has been launched, but not checked against real apps and input methods.
+  For that reason no 1.0 release or binary has been published.
+- **Large fields** fall back to the estimate above 65,536 characters instead
+  of using windowed `AXStringForRange` reads.
+- **Per-device filter** is stored and queryable (`allDevices:`) but the
+  analysis pages always show all devices combined.
+- **Erase everything** clears this Mac; importing an older backup later
+  restores counters (never erased text). The dialog says so.
+- **Settle scheduling**: besides the 150 ms settle, a field is read at least
+  once per second during a long burst, and a single read doubles as the final
+  snapshot of the old field and the baseline of the new one on focus change.
+- Security review additions: imported payloads are type- and range-checked,
+  erase watermarks are capped, decompression and archive size are bounded,
+  CSV fields are neutralised against formula injection.

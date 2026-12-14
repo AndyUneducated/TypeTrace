@@ -57,16 +57,15 @@ struct ReportsView: View {
     @State private var data = ReportData()
     @State private var yearData = ReportData()
     @State private var monthAnchor = Date()
+    // Reports keeps its own periods, so browsing here never moves the other pages.
+    @State private var summaryRange = TimeRange(unit: .week, anchor: Date())
+    @State private var yearAnchor = Date()
     @State private var calendarDays: [Int: Bucket] = [:]
     @State private var saveError: String?
 
-    private struct Key: Equatable { var range: TimeRange; var revision: Int; var month: Date; var tab: Tab }
+    private struct Key: Equatable { var range: TimeRange; var year: Date; var revision: Int; var month: Date }
 
-    private var summaryRange: TimeRange {
-        state.range.unit == .day || state.range.unit == .year ? TimeRange(unit: .week, anchor: state.range.anchor) : state.range
-    }
-
-    private var yearRange: TimeRange { TimeRange(unit: .year, anchor: state.range.anchor) }
+    private var yearRange: TimeRange { TimeRange(unit: .year, anchor: yearAnchor) }
 
     var body: some View {
         Page(title: "Reports") {
@@ -85,7 +84,7 @@ struct ReportsView: View {
                 Text(verbatim: saveError).font(Theme.Typography.caption).foregroundStyle(Theme.Palette.secondary)
             }
         }
-        .task(id: Key(range: state.range, revision: state.revision, month: monthAnchor, tab: tab)) {
+        .task(id: Key(range: summaryRange, year: yearAnchor, revision: state.revision, month: monthAnchor)) {
             data = ReportData.load(state.store, range: summaryRange)
             yearData = ReportData.load(state.store, range: yearRange)
             let month = TimeRange(unit: .month, anchor: monthAnchor)
@@ -100,16 +99,14 @@ struct ReportsView: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.l) {
             HStack(spacing: Theme.Spacing.m) {
-                @Bindable var state = state
-                Picker("", selection: Binding(get: { summaryRange.unit },
-                                              set: { state.range = TimeRange(unit: $0, anchor: state.range.anchor) })) {
+                Picker("", selection: $summaryRange.unit) {
                     Text("Week").tag(RangeUnit.week)
                     Text("Month").tag(RangeUnit.month)
                 }
                 .pickerStyle(.segmented).labelsHidden().fixedSize()
-                Button { state.range = summaryRange.shifted(by: -1) } label: { Image(systemName: "chevron.left") }
+                Button { summaryRange = summaryRange.shifted(by: -1) } label: { Image(systemName: "chevron.left") }
                 Text(summaryRange.title(locale: locale)).font(.system(size: 13, weight: .medium)).lineLimit(1).fixedSize()
-                Button { state.range = summaryRange.shifted(by: 1) } label: { Image(systemName: "chevron.right") }
+                Button { summaryRange = summaryRange.shifted(by: 1) } label: { Image(systemName: "chevron.right") }
                     .disabled(summaryRange.isCurrent)
                 Spacer()
             }
@@ -135,7 +132,7 @@ struct ReportsView: View {
                                   value: "\(best.date.formatted(.dateTime.weekday(.wide).month().day().locale(locale))) · \(Format.number(best.chars, locale: locale))")
                     }
                     if let hour = data.busiestHour {
-                        Highlight(symbol: "clock", label: "Busiest hour", value: "\(hour):00 – \(hour + 1):00")
+                        Highlight(symbol: "clock", label: "Busiest hour", value: hourSpan(hour))
                     }
                     if let app = data.apps.first {
                         Highlight(symbol: "square.grid.2x2", label: "Most used app",
@@ -152,6 +149,12 @@ struct ReportsView: View {
         }
     }
 
+    private func hourSpan(_ hour: Int) -> String {
+        let start = Calendar.current.startOfDay(for: Date()).addingTimeInterval(Double(hour) * 3600)
+        let style = Date.FormatStyle.dateTime.hour().minute().locale(locale)
+        return "\(start.formatted(style)) – \(start.addingTimeInterval(3600).formatted(style))"
+    }
+
     // MARK: Year in review
 
     private var poster: some View {
@@ -161,9 +164,9 @@ struct ReportsView: View {
     private var yearInReview: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.l) {
             HStack(spacing: Theme.Spacing.m) {
-                Button { state.range = yearRange.shifted(by: -1) } label: { Image(systemName: "chevron.left") }
+                Button { yearAnchor = yearRange.shifted(by: -1).anchor } label: { Image(systemName: "chevron.left") }
                 Text(yearRange.title(locale: locale)).font(.system(size: 13, weight: .medium))
-                Button { state.range = yearRange.shifted(by: 1) } label: { Image(systemName: "chevron.right") }
+                Button { yearAnchor = yearRange.shifted(by: 1).anchor } label: { Image(systemName: "chevron.right") }
                     .disabled(yearRange.isCurrent)
                 Spacer()
                 Button("Save image…") { savePoster() }.buttonStyle(.borderedProminent)
@@ -223,12 +226,15 @@ struct ReportsView: View {
                     ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
                         Text(verbatim: symbol).font(Theme.Typography.caption).foregroundStyle(.secondary)
                     }
-                    ForEach(0..<firstWeekday, id: \.self) { _ in Color.clear.frame(height: 64) }
-                    ForEach(1...dayCount, id: \.self) { dayOfMonth in
+                    // Distinct id spaces: blanks and days must never share an id inside one grid.
+                    ForEach((0..<firstWeekday).map { "blank-\($0)" }, id: \.self) { _ in Color.clear.frame(height: 64) }
+                    ForEach((1...dayCount).map { DayCell(number: $0) }) { cell in
+                        let dayOfMonth = cell.number
                         let date = cal.date(byAdding: .day, value: dayOfMonth - 1, to: month.interval.start) ?? monthAnchor
                         let chars = calendarDays[Series.dayNumber(date)]?.chars.total ?? 0
                         Button {
                             state.range = TimeRange(unit: .day, anchor: date)
+                            state.requestedRoute = .trends
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: "\(dayOfMonth)").font(Theme.Typography.caption)
@@ -256,6 +262,11 @@ struct ReportsView: View {
             }
         }
     }
+}
+
+struct DayCell: Identifiable {
+    let number: Int
+    var id: String { "day-\(number)" }
 }
 
 struct Highlight: View {
@@ -358,7 +369,7 @@ struct YearPoster: View {
             Text(verbatim: value).font(.system(size: 22, weight: .semibold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
             Text(verbatim: label).font(.system(size: 12)).opacity(0.8).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14).frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
         .background(.white.opacity(0.13), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

@@ -41,6 +41,8 @@ final class AppState {
     var workEndHour: Int { didSet { defaults.set(workEndHour, forKey: "workEndHour") } }
     var retention: Retention { didSet { defaults.set(retention.rawValue, forKey: "retentionDays"); applyRetention() } }
     @ObservationIgnored var cachedCipher: ContentCipher?
+    /// Set by a page that wants the window to show another page.
+    var requestedRoute: Route?
     /// The period the analysis pages are showing.
     var range = TimeRange()
     var language: Language { didSet { defaults.set(language.rawValue, forKey: "language") } }

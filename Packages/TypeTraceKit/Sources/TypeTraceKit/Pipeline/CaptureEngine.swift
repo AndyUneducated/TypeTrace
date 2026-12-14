@@ -270,7 +270,9 @@ public struct CaptureEngine: Sendable {
         if pending.sawPaste { d.pastedChars = excess } else { d.insertedChars = excess }
 
         if !d.isEmpty { out.stats.append(d) }
-        let typedText = typed.trimmingCharacters(in: .newlines).isEmpty && visible == 0 ? "" : typed
+        // Anything that arrived together with a paste is never kept as text: there is
+        // no telling the typed part from the clipboard part.
+        let typedText = pending.sawPaste || (typed.trimmingCharacters(in: .newlines).isEmpty && visible == 0) ? "" : typed
         if !typedText.isEmpty || !deletedText.isEmpty {
             out.content.append(ContentPiece(time: key.time, bundleID: key.bundleID,
                                             inserted: typedText, deleted: deletedText))
