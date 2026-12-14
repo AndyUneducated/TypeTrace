@@ -1,0 +1,261 @@
+import Foundation
+import Testing
+@testable import TypeTraceKit
+
+@Suite struct EstimateLayerTests {
+    @Test func latinKeysCountOneEachAndAreFlagged() {
+        var engine = CaptureEngine(preciseEnabled: false)
+        var typist = Typist(), tally = Tally()
+        engine.type(typist.letters("hello") + [typist.space()] + typist.letters("you"), into: &tally)
+        #expect(tally.keystrokes == 9)
+        #expect(tally.chars == CharCounts(latin: 8))
+        #expect(tally.estimated == 8)
+    }
+
+    @Test func pinyinCommitCountsSyllables() {
+        var engine = CaptureEngine(preciseEnabled: false)
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        engine.type(typist.letters("nihao") + [typist.space()], into: &tally)
+        #expect(tally.chars == CharCounts(han: 2))
+        #expect(tally.estimated == 2)
+    }
+
+    @Test func returnCommitsRawLettersAndBackspaceEditsBuffer() {
+        var engine = CaptureEngine(preciseEnabled: false)
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        engine.type(typist.letters("gitx") + [typist.backspace(), typist.returnKey()], into: &tally)
+        #expect(tally.chars == CharCounts(latin: 3))
+        #expect(tally.compositionBackspaces == 1)
+        #expect(tally.backspaces == 0)
+        #expect(tally.deleted == 0)
+    }
+
+    @Test func unavailableSnapshotKeepsEstimate() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        engine.type(typist.letters("ls"), into: &tally)
+        #expect(tally.chars.total == 0)
+        tally.add(engine.snapshot(.unavailable))
+        #expect(tally.chars == CharCounts(latin: 2) && tally.estimated == 2)
+    }
+}
+
+@Suite struct PreciseLayerTests {
+    @Test func latinTypingIsExact() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("hi"), into: &tally)
+        tally.add(engine.snapshot(field("hi")))
+        #expect(tally.chars == CharCounts(latin: 2))
+        #expect(tally.estimated == 0)
+        #expect(tally.content.map(\.inserted) == ["hi"])
+    }
+
+    @Test func inlinePinyinIsHeldUntilCommitted() {
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("nihao"), into: &tally)
+        tally.add(engine.snapshot(field("ni hao")))
+        #expect(tally.chars.total == 0)
+        engine.type([typist.space()], into: &tally)
+        tally.add(engine.snapshot(field("你好")))
+        #expect(tally.chars == CharCounts(han: 2))
+        #expect(tally.estimated == 0 && tally.inserted == 0 && tally.deleted == 0)
+        #expect(tally.content.map(\.inserted) == ["你好"])
+    }
+
+    @Test func longPhraseKeepsItsKeyBudgetAcrossHeldSnapshots() {
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("开头")))
+        engine.type(typist.letters("jintiantianqi"), into: &tally)
+        tally.add(engine.snapshot(field("开头jin tian tian qi")))
+        engine.type([typist.space()], into: &tally)
+        tally.add(engine.snapshot(field("开头今天天气")))
+        #expect(tally.chars == CharCounts(han: 4))
+        #expect(tally.inserted == 0)
+    }
+
+    @Test func englishTypedInsideChineseInputMethod() {
+        // Shift toggles to English without changing the input source.
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("hello"), into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        #expect(tally.chars.total == 0)
+        engine.type([typist.space()], into: &tally)
+        tally.add(engine.snapshot(field("hello ")))
+        #expect(tally.chars == CharCounts(latin: 5))
+    }
+
+    @Test func escapeCancelsComposition() {
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("ni"), into: &tally)
+        tally.add(engine.snapshot(field("ni")))
+        engine.type([typist.escape()], into: &tally)
+        tally.add(engine.snapshot(field("")))
+        #expect(tally.chars.total == 0 && tally.deleted == 0 && tally.estimated == 0)
+    }
+
+    @Test func candidatePickedWithMouse() {
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("nihao"), into: &tally)
+        tally.add(engine.snapshot(field("ni hao")))
+        engine.compositionTimedOut()
+        tally.add(engine.snapshot(field("你好")))
+        #expect(tally.chars == CharCounts(han: 2))
+    }
+
+    @Test func pinyinCountedAsLatinIsTakenBackWhenItResolves() {
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("ni"), into: &tally)
+        engine.compositionTimedOut()
+        tally.add(engine.snapshot(field("ni")))
+        #expect(tally.chars == CharCounts(latin: 2))
+        engine.type([typist.space()], into: &tally)
+        tally.add(engine.snapshot(field("你")))
+        #expect(tally.chars == CharCounts(han: 1))
+        #expect(tally.deleted == 0)
+    }
+
+    @Test func replacingSelectedEnglishWithChineseIsNotATakeBack() {
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("say hello")))
+        engine.type(typist.letters("nihao") + [typist.space()], into: &tally)
+        tally.add(engine.snapshot(field("say 你好")))
+        #expect(tally.chars == CharCounts(han: 2))
+        #expect(tally.deleted == 5)
+    }
+
+    @Test func candidateWindowWithoutInlineText() {
+        var engine = CaptureEngine()
+        var typist = Typist(source: pinyinSource), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("wo"), into: &tally)
+        tally.add(engine.snapshot(field("")))
+        engine.type([typist.space()], into: &tally)
+        tally.add(engine.snapshot(field("我")))
+        #expect(tally.chars == CharCounts(han: 1))
+    }
+
+    @Test func backspaceCountsDeletedTextAndBlamesPreviousKey() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("hell")))
+        engine.type(typist.letters("p"), into: &tally)
+        tally.add(engine.snapshot(field("hellp")))
+        engine.type([typist.backspace()], into: &tally)
+        tally.add(engine.snapshot(field("hell")))
+        #expect(tally.backspaces == 1 && tally.deleted == 1)
+        #expect(tally.content.last?.deleted == "p")
+        let blamed = tally.keys.filter { $0.followedByBackspace > 0 }
+        #expect(blamed.map(\.keyCode) == [Typist.codes["p"]!])
+    }
+
+    @Test func selectionReplaceCountsBoth() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("hello world")))
+        engine.type(typist.letters("x"), into: &tally)
+        tally.add(engine.snapshot(field("hello x")))
+        #expect(tally.chars == CharCounts(latin: 1) && tally.deleted == 5)
+    }
+
+    @Test func fieldClearedOnReturnIsNotADeletion() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("hel"), into: &tally)
+        tally.add(engine.snapshot(field("hel")))
+        engine.type(typist.letters("lo") + [typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("")))
+        #expect(tally.deleted == 0)
+        #expect(tally.chars == CharCounts(latin: 5))
+        #expect(tally.estimated == 2)
+    }
+
+    @Test func typedAndSentBeforeAnySnapshot() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("ok") + [typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("")))
+        #expect(tally.chars == CharCounts(latin: 2) && tally.estimated == 2)
+    }
+
+    @Test func acceptedCompletionIsInsertedNotTyped() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("pr"), into: &tally)
+        tally.add(engine.snapshot(field("pr")))
+        engine.type([typist.tab()], into: &tally)
+        tally.add(engine.snapshot(field("print(value)")))
+        #expect(tally.chars == CharCounts(latin: 2))
+        #expect(tally.inserted == 10)
+    }
+
+    @Test func pasteIsCountedButNeverStored() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type([typist.paste()], into: &tally)
+        tally.add(engine.snapshot(field("secret-token")))
+        #expect(tally.chars.total == 0 && tally.pasted == 12)
+        #expect(tally.content.isEmpty)
+    }
+
+    @Test func undoIsIgnored() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("hello world")))
+        engine.type([typist.undo()], into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        #expect(tally.deleted == 0 && tally.chars.total == 0)
+    }
+
+    @Test func secureFieldRecordsNoCharacters() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        engine.type(typist.letters("hunter"), into: &tally)
+        tally.add(engine.snapshot(.secure))
+        tally.add(engine.flush())
+        #expect(tally.chars.total == 0 && tally.content.isEmpty)
+    }
+
+    @Test func changesWithoutKeysAreIgnored() {
+        var engine = CaptureEngine()
+        var tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        tally.add(engine.snapshot(field("filled in by the app")))
+        #expect(tally.chars.total == 0 && tally.inserted == 0)
+    }
+
+    @Test func newElementWithoutBaselineFallsBackToEstimate() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        engine.type(typist.letters("abc"), into: &tally)
+        tally.add(engine.snapshot(field("xyzabc", id: "other")))
+        #expect(tally.chars == CharCounts(latin: 3) && tally.estimated == 3)
+    }
+
+    @Test func activeTimeIgnoresLongGaps() {
+        var engine = CaptureEngine(preciseEnabled: false)
+        var typist = Typist()
+        var active = 0
+        for e in typist.letters("ab") { active += engine.key(e).stats.reduce(0) { $0 + $1.activeMs } }
+        typist.time += 60
+        for e in typist.letters("cd") { active += engine.key(e).stats.reduce(0) { $0 + $1.activeMs } }
+        #expect(active == 400)
+    }
+}
