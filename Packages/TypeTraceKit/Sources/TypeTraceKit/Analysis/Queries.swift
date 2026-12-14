@@ -93,6 +93,29 @@ extension Store {
         }
     }
 
+    /// One bucket per local calendar day for an inclusive range of local day
+    /// numbers. Rows are picked by the offset they were recorded under, so the
+    /// result agrees with the days a chart draws even after a time-zone change.
+    public func days(firstDay: Int, lastDay: Int) throws -> [Bucket] {
+        try db.read { db in
+            try Row.fetchAll(db, sql: """
+            SELECT (minute * 60 + utc_offset) / 86400 AS idx, \(Store.bucketColumns)
+            FROM minute_stat WHERE minute >= ? AND minute < ? AND idx >= ? AND idx <= ? GROUP BY idx ORDER BY idx
+            """, arguments: [(firstDay - 1) * 1440, (lastDay + 2) * 1440, firstDay, lastDay]).map(Store.bucket)
+        }
+    }
+
+    /// Wall-clock hours (0–23) of one local day. Correct on 23- and 25-hour days.
+    public func hours(ofDay day: Int) throws -> [Bucket] {
+        try db.read { db in
+            try Row.fetchAll(db, sql: """
+            SELECT ((minute * 60 + utc_offset) % 86400) / 3600 AS idx, \(Store.bucketColumns)
+            FROM minute_stat WHERE minute >= ? AND minute < ? AND (minute * 60 + utc_offset) / 86400 = ?
+            GROUP BY idx ORDER BY idx
+            """, arguments: [(day - 1) * 1440, (day + 2) * 1440, day]).map(Store.bucket)
+        }
+    }
+
     /// Hour of the local day (0–23) across the whole range: when in the day typing happens.
     public func hoursOfDay(from: TimeInterval, to: TimeInterval) throws -> [Bucket] {
         let fromMinute = Int((from / 60).rounded(.down)), toMinute = Int((to / 60).rounded(.up))

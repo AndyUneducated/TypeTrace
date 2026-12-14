@@ -23,6 +23,8 @@ final class AppState {
     @ObservationIgnored private var statusTimer: Timer?
     @ObservationIgnored private let defaults = UserDefaults.standard
 
+    /// Today's local day number; changes at midnight so "today" views reload.
+    private(set) var todayNumber = Series.dayNumber(Date())
     /// Bumped after every write; views re-query when it changes.
     private(set) var revision = 0
     private(set) var inputMonitoringGranted = false
@@ -35,6 +37,8 @@ final class AppState {
     var recordContent: Bool { didSet { save("recordContent", recordContent); pushOptions() } }
     var paused: Bool { didSet { save("paused", paused); pushOptions() } }
     var forceChromium: Bool { didSet { save("forceChromium", forceChromium); pushOptions() } }
+    var workStartHour: Int { didSet { defaults.set(workStartHour, forKey: "workStartHour") } }
+    var workEndHour: Int { didSet { defaults.set(workEndHour, forKey: "workEndHour") } }
     /// The period the analysis pages are showing.
     var range = TimeRange()
     var language: Language { didSet { defaults.set(language.rawValue, forKey: "language") } }
@@ -72,7 +76,9 @@ final class AppState {
     }
 
     init() {
-        defaults.register(defaults: ["preciseEnabled": true])
+        defaults.register(defaults: ["preciseEnabled": true, "workStartHour": 9, "workEndHour": 18])
+        workStartHour = defaults.integer(forKey: "workStartHour")
+        workEndHour = defaults.integer(forKey: "workEndHour")
         preciseEnabled = defaults.bool(forKey: "preciseEnabled")
         recordContent = defaults.bool(forKey: "recordContent")
         paused = defaults.bool(forKey: "paused")
@@ -136,6 +142,8 @@ final class AppState {
     private func pushOptions() { controller?.apply(options) }
 
     private func refreshStatus() {
+        let day = Series.dayNumber(Date())
+        if day != todayNumber { todayNumber = day }
         if AppState.isDemo { return }
         inputMonitoringGranted = Permissions.inputMonitoring
         let accessibility = Permissions.accessibility

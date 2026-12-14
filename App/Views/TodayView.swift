@@ -22,7 +22,7 @@ struct TodayData {
         let start = Day.start(of: now), end = start + 86400
         data.today = (try? store.totals(from: start, to: end)) ?? .init()
         data.yesterday = (try? store.totals(from: Day.start(daysAgo: 1, from: now), to: start)) ?? .init()
-        let sparse = (try? store.buckets(from: start, to: end, seconds: 3600)) ?? []
+        let sparse = (try? store.hours(ofDay: Series.dayNumber(Date(timeIntervalSince1970: start)))) ?? []
         data.hours = (0..<24).map { hour in sparse.first { $0.index == hour } ?? Bucket(index: hour) }
         data.apps = (try? store.apps(from: start, to: end)) ?? []
 
@@ -61,7 +61,7 @@ struct TodayView: View {
                 Card("Last 7 days") { weekChart }
             }
         }
-        .task(id: state.revision) { data = TodayData.load(state.store) }
+        .task(id: [state.revision, state.todayNumber]) { data = TodayData.load(state.store) }
     }
 
     private var hero: some View {

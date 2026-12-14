@@ -49,6 +49,9 @@ struct MainWindow: View {
                 switch page {
                 case .today: TodayView()
                 case .trends: TrendsView()
+                case .workload: WorkloadView()
+                case .apps: AppsView()
+                case .keyboard: KeyboardView()
                 case .settings: SettingsView()
                 case let other: PagePlaceholder(page: other)
                 }

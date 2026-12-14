@@ -53,12 +53,40 @@ ZH = {
     "Exact": "精确", "Estimate · terminal": "估算 · 终端", "Estimate · app exposes no focus": "估算 · 应用未公开焦点",
     "Estimate · not a text field": "估算 · 不是文本框", "Estimate · document too large": "估算 · 文档过大",
     "Estimate · text not readable": "估算 · 文本不可读", "Not recorded · password field": "不记录 · 密码框",
+    # Range bar and analysis pages
+    "Day": "日", "Week": "周", "Month": "月", "Year": "年", "Now": "回到现在", "Earlier": "更早", "Later": "更晚",
+    "vs previous period": "较上一周期", "No typing in this period": "这段时间没有打字",
+    "Not enough typing yet": "打字数据还不够", "Click a bar to look closer": "点击柱子查看更细的时间",
+    "Output": "产出", "Mix": "构成", "Editing": "编辑操作", "In perspective": "换个角度看", "Past year": "过去一年",
+    "Kept": "留存率", "Per active day": "日均（有打字的日子）", "Best day": "最高的一天", "Key presses": "按键次数",
+    "Letters": "字母", "Digits & symbols": "数字与符号", "Input methods": "输入法",
+    "Pastes": "粘贴", "Copies": "复制", "Cuts": "剪切", "Undos": "撤销", "Pasted characters": "粘贴的字数",
+    "A4 pages": "A4 页数", "Of a 200,000-character book": "相当于一本 20 万字的书的",
+    "More than this share of your days": "超过了你这么多的日子", "Less": "少", "More": "多",
+    "of active typing": "实际打字", "First key": "首次按键", "Last key": "末次按键",
+    "Usual first key": "通常开始时间", "Usual last key": "通常结束时间", "Sessions": "打字段落",
+    "Longest session": "最长一段", "Breaks": "休息次数", "Outside work hours": "工作时间以外",
+    "When you type": "什么时候打字", "What you work on": "工作内容分布", "Focus": "专注度",
+    "By session length": "按段落长度", "Work hours": "工作时间", "Weekends": "周末",
+    "In sessions of 5+ minutes": "来自 5 分钟以上的段落", "Sessions per typing hour": "每打字小时的段落数",
+    "Average break": "平均休息", "Longest break": "最长休息",
+    "A session is a run of typing in one app with no pause over 30 seconds.": "一个段落指在同一个应用里连续打字、停顿不超过 30 秒。",
+    "Minutes": "分钟", "minutes": "分钟", "Speed": "速度", "Corrected": "纠错率",
+    "Code": "写代码", "Writing": "文档写作", "Chat & mail": "聊天与邮件", "Browser": "浏览器",
+    "App": "应用", "Category": "分类", "Characters": "字数",
+    "Categories are guessed from the app; choose another from the menu and TypeTrace remembers it.":
+        "分类根据应用自动猜测；可以在菜单里改选，字迹会记住。",
+    "How often each key is pressed": "每个键按下的次数", "How often a key is followed by Backspace": "每个键之后紧跟退格的比例",
+    "Presses": "按键次数", "Most pressed": "按得最多", "Most corrected": "最常被纠正",
+    "Keys are shown by position on a standard layout. Modifier keys are not recorded.": "按键按标准键盘布局的位置显示。修饰键不记录。",
+    "Speed and corrections through the day": "全天的速度与纠错", "Corrections per 1,000 keys": "每千次按键的纠错数",
+    "Working day": "工作日时段",
+    "Typing outside these hours is shown as after-hours on the Workload page.": "这个时段以外的打字，会在工作量页显示为工作时间以外。",
 }
 
 # String literals that are not user-facing text.
-IGNORE = re.compile(r"^(TypeTrace content key$|TypeTrace: |%|[a-z0-9_.\-/:]+$|x-apple|TypeTrace$|AX|English$|简体中文$|[A-Z][a-zA-Z]+\.[a-zA-Z.\-]+$)")
-CHART_LABELS = {"Hour", "Characters", "Kind", "Day", "Average", "Share", "Week", "Month", "Value", "Key", "App",
-                "Category", "Minutes", "Speed", "Rate", "Count", "Time", "Length", "Date", "Series"}
+IGNORE = re.compile(r"^(.$|Korean$|Kotoeri$|Squirrel$|TCIM$|TypeTrace content key$|TypeTrace: |%|[a-z0-9_.\-/:]+$|x-apple|TypeTrace$|AX|English$|简体中文$|[A-Z][a-zA-Z]+\.[a-zA-Z.\-]+$)")
+CHART_LABELS = {"Hour", "Kind", "Average", "Share", "Value", "Key", "Rate", "Count", "Time", "Length", "Date", "Series"}
 
 def used_strings():
     found = set()

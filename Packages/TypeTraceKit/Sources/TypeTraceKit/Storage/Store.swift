@@ -83,7 +83,7 @@ public final class Store: Sendable {
         Store.dayString(time: time, offset: offsetProvider(Date(timeIntervalSince1970: time)))
     }
 
-    static func dayString(time: TimeInterval, offset: Int) -> String {
+    public static func dayString(time: TimeInterval, offset: Int) -> String {
         let days = Int(((time + Double(offset)) / 86400).rounded(.down))
         // Civil-from-days (Howard Hinnant), avoids Calendar and time zone lookups.
         let z = days + 719_468

@@ -43,8 +43,14 @@ struct TrendsData {
 
         let inRange = (try? store.days(from: range.from, to: range.to)) ?? []
         data.activeDays = inRange.filter { $0.chars.total > 0 }.count
-        if let best = data.heat.filter({ range.interval.contains($0.date) }).max(by: { $0.chars < $1.chars }), best.chars > 0 {
-            data.bestDay = (best.date, best.chars)
+        if let best = data.series.max(by: { $0.bucket.chars.total < $1.bucket.chars.total }),
+           best.bucket.chars.total > 0, range.unit == .week || range.unit == .month {
+            data.bestDay = (best.date, best.bucket.chars.total)
+        } else if range.unit == .year, let best = inRange.max(by: { $0.chars.total < $1.chars.total }), best.chars.total > 0 {
+            // Day numbers count whole days since 1970 in local time; noon avoids any edge.
+            let noon = Date(timeIntervalSince1970: Double(best.index) * 86400 + 43200
+                            - Double(TimeZone.current.secondsFromGMT()))
+            data.bestDay = (noon, best.chars.total)
         }
         if range.unit == .day {
             let history = data.heat.filter { $0.chars > 0 && !calendar.isDate($0.date, inSameDayAs: range.anchor) }.map(\.chars)

@@ -47,6 +47,8 @@ public struct BreakSummary: Sendable, Equatable {
     public var count = 0
     public var totalSeconds: TimeInterval = 0
     public var longestSeconds: TimeInterval = 0
+
+    public init() {}
 }
 
 extension Store {

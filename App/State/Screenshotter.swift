@@ -8,6 +8,7 @@ enum Screenshotter {
     static func run(state: AppState, directory: String) async {
         let size = CGSize(width: 1040, height: 720)
         try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        state.range = TimeRange(unit: .month, anchor: Date())
         for language in [AppState.Language.en, .zhHans] {
             state.language = language
             for (appearanceName, suffix) in [(NSAppearance.Name.aqua, "light"), (.darkAqua, "dark")] {

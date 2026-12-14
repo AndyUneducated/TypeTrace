@@ -18,13 +18,15 @@ struct RangeBar: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 260)
+            .fixedSize()
 
             Button { state.range = state.range.shifted(by: -1) } label: { Image(systemName: "chevron.left") }
                 .help("Earlier")
             Text(state.range.title(locale: locale))
                 .font(.system(size: 13, weight: .medium))
-                .frame(minWidth: 170)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: 190)
             Button { state.range = state.range.shifted(by: 1) } label: { Image(systemName: "chevron.right") }
                 .disabled(state.range.isCurrent)
                 .help("Later")
@@ -66,7 +68,7 @@ func rangeAxis(unit: RangeUnit, locale: Locale) -> some AxisContent {
         }
     case .month:
         AxisMarks(values: .stride(by: .day, count: 5)) { _ in
-            AxisValueLabel(format: .dateTime.day().locale(locale), centered: true)
+            AxisValueLabel(format: .dateTime.day().locale(locale))
         }
     case .year:
         AxisMarks(values: .stride(by: .month)) { _ in

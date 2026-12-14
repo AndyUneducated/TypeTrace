@@ -39,6 +39,15 @@ import Testing
         #expect(days[1].index == Store.localDayNumber(time: QueryTests.dayStart, offset: 8 * 3600))
     }
 
+    @Test func dayAndHourQueriesByStoredOffset() throws {
+        let store = try seeded()
+        let today = Store.localDayNumber(time: QueryTests.dayStart, offset: 8 * 3600)
+        #expect(try store.hours(ofDay: today).map(\.index) == [9, 14])
+        #expect(try store.hours(ofDay: today - 1).map(\.index) == [23])
+        #expect(try store.days(firstDay: today - 1, lastDay: today).map(\.chars.total) == [7, 190])
+        #expect(try store.days(firstDay: today, lastDay: today).count == 1)
+    }
+
     @Test func hoursOfDayAcrossRange() throws {
         let store = try seeded()
         let hours = try store.hoursOfDay(from: QueryTests.dayStart - 86400, to: QueryTests.dayStart + 86400)

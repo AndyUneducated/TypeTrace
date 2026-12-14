@@ -93,13 +93,16 @@ enum Series {
         let interval = range.interval
         switch range.unit {
         case .day:
-            let sparse = (try? store.buckets(from: range.from, to: range.to, seconds: 3600)) ?? []
+            let sparse = (try? store.hours(ofDay: dayNumber(interval.start))) ?? []
             return (0..<24).map { hour in
-                SeriesPoint(date: interval.start.addingTimeInterval(Double(hour) * 3600),
+                SeriesPoint(date: calendar.date(bySettingHour: hour, minute: 0, second: 0, of: interval.start)
+                                ?? interval.start.addingTimeInterval(Double(hour) * 3600),
                             bucket: sparse.first { $0.index == hour } ?? Bucket(index: hour))
             }
         case .week, .month:
-            let days = Dictionary(uniqueKeysWithValues: ((try? store.days(from: range.from, to: range.to)) ?? []).map { ($0.index, $0) })
+            let lastDate = interval.end.addingTimeInterval(-43200)
+            let fetched = (try? store.days(firstDay: dayNumber(interval.start), lastDay: dayNumber(lastDate))) ?? []
+            let days = Dictionary(uniqueKeysWithValues: fetched.map { ($0.index, $0) })
             var points: [SeriesPoint] = []
             var date = interval.start
             while date < interval.end {
@@ -109,7 +112,8 @@ enum Series {
             }
             return points
         case .year:
-            let days = (try? store.days(from: range.from, to: range.to)) ?? []
+            let lastDate = interval.end.addingTimeInterval(-43200)
+            let days = (try? store.days(firstDay: dayNumber(interval.start), lastDay: dayNumber(lastDate))) ?? []
             var points: [SeriesPoint] = []
             var month = interval.start
             while month < interval.end {

@@ -27,6 +27,21 @@ struct SettingsView: View {
                     Toggle("", isOn: $state.paused).labelsHidden()
                 }
             }
+            Card("Work hours") {
+                SettingRow("Working day", "Typing outside these hours is shown as after-hours on the Workload page.") {
+                    HStack(spacing: Theme.Spacing.s) {
+                        Picker("", selection: $state.workStartHour) {
+                            ForEach(0..<24, id: \.self) { Text(verbatim: "\($0):00").tag($0) }
+                        }
+                        .labelsHidden().frame(width: 84)
+                        Text(verbatim: "–")
+                        Picker("", selection: $state.workEndHour) {
+                            ForEach(1..<25, id: \.self) { Text(verbatim: "\($0):00").tag($0) }
+                        }
+                        .labelsHidden().frame(width: 84)
+                    }
+                }
+            }
             Card("Capture") {
                 SettingRow("Exact counts (Accessibility)",
                            "Read what reached the screen instead of estimating from key presses.") {
