@@ -1,17 +1,706 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Today" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天" } } } },
-    "Trends" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "趋势" } } } },
-    "Workload" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "工作量" } } } },
-    "Apps" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用" } } } },
-    "Keyboard" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "键盘" } } } },
-    "Content" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "内容" } } } },
-    "Reports" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "报告" } } } },
-    "Settings" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置" } } } },
-    "Coming soon" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "即将推出" } } } },
-    "Open TypeTrace" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开字迹" } } } },
-    "Quit" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出" } } } }
+  "sourceLanguage": "en",
+  "strings": {
+    "Accessibility": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助功能"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        }
+      }
+    },
+    "Allow Accessibility for exact counts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许辅助功能以获得精确字数"
+          }
+        }
+      }
+    },
+    "Allow Input Monitoring": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许输入监控"
+          }
+        }
+      }
+    },
+    "Apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用"
+          }
+        }
+      }
+    },
+    "Asks Chromium apps to expose their text. May slightly change how their windows behave.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求 Chromium 应用公开其文本。可能轻微改变其窗口行为。"
+          }
+        }
+      }
+    },
+    "Capture": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采集"
+          }
+        }
+      }
+    },
+    "Capture diagnostics": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采集诊断"
+          }
+        }
+      }
+    },
+    "Characters TypeTrace could not read from the screen are estimated from the keys you pressed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字迹无法从屏幕读取的字符，会根据你的按键估算。"
+          }
+        }
+      }
+    },
+    "Chinese": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中文"
+          }
+        }
+      }
+    },
+    "Coming soon": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即将推出"
+          }
+        }
+      }
+    },
+    "Content": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容"
+          }
+        }
+      }
+    },
+    "Corrections": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纠错"
+          }
+        }
+      }
+    },
+    "Data cannot be saved": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据无法保存"
+          }
+        }
+      }
+    },
+    "Estimate · app exposes no focus": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算 · 应用未公开焦点"
+          }
+        }
+      }
+    },
+    "Estimate · document too large": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算 · 文档过大"
+          }
+        }
+      }
+    },
+    "Estimate · not a text field": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算 · 不是文本框"
+          }
+        }
+      }
+    },
+    "Estimate · terminal": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算 · 终端"
+          }
+        }
+      }
+    },
+    "Estimate · text not readable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算 · 文本不可读"
+          }
+        }
+      }
+    },
+    "Exact": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精确"
+          }
+        }
+      }
+    },
+    "Exact counts (Accessibility)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精确字数（辅助功能）"
+          }
+        }
+      }
+    },
+    "Exact counts in Chrome-based browsers": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Chrome 内核浏览器中精确统计"
+          }
+        }
+      }
+    },
+    "First – last key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次 – 末次按键"
+          }
+        }
+      }
+    },
+    "Follows macOS unless you choose otherwise.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认跟随 macOS，也可手动选择。"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
+          }
+        }
+      }
+    },
+    "Granted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已授权"
+          }
+        }
+      }
+    },
+    "Input Monitoring": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入监控"
+          }
+        }
+      }
+    },
+    "Input Monitoring is off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入监控未开启"
+          }
+        }
+      }
+    },
+    "Keep the text you type, encrypted on this Mac. Off by default; pasted text and passwords are never kept.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把你打的字加密保存在这台 Mac 上。默认关闭；粘贴的内容和密码永不保存。"
+          }
+        }
+      }
+    },
+    "Keyboard": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言"
+          }
+        }
+      }
+    },
+    "Last 7 days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 7 天"
+          }
+        }
+      }
+    },
+    "Launch at login": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录时启动"
+          }
+        }
+      }
+    },
+    "Net output": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "净产出"
+          }
+        }
+      }
+    },
+    "No apps yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无应用"
+          }
+        }
+      }
+    },
+    "Not recorded · password field": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不记录 · 密码框"
+          }
+        }
+      }
+    },
+    "Nothing is being counted until you resume.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复之前不会统计任何内容。"
+          }
+        }
+      }
+    },
+    "Nothing typed yet today": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天还没有打字"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        }
+      }
+    },
+    "Open TypeTrace": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开字迹"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他"
+          }
+        }
+      }
+    },
+    "Pause recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停记录"
+          }
+        }
+      }
+    },
+    "Paused by a password field": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "因密码框暂停"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "权限"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出"
+          }
+        }
+      }
+    },
+    "Read what reached the screen instead of estimating from key presses.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取真正上屏的内容，而不是根据按键估算。"
+          }
+        }
+      }
+    },
+    "Record typed text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录打字原文"
+          }
+        }
+      }
+    },
+    "Recording is paused": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录已暂停"
+          }
+        }
+      }
+    },
+    "Reports": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
+    "Speed (chars/min)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度（字/分钟）"
+          }
+        }
+      }
+    },
+    "Start counting as soon as you log in.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录后立即开始统计。"
+          }
+        }
+      }
+    },
+    "Stop counting until you turn this off.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭此项之前停止统计。"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
+          }
+        }
+      }
+    },
+    "Through the day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全天分布"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
+    "Trends": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趋势"
+          }
+        }
+      }
+    },
+    "Type somewhere to see it here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任意应用中打字后会显示在这里。"
+          }
+        }
+      }
+    },
+    "TypeTrace could not open its database, so nothing is being kept.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字迹无法打开数据库，当前不会保存任何数据。"
+          }
+        }
+      }
+    },
+    "TypeTrace needs this to count key presses. Turn it on for TypeTrace in System Settings; no keys are sent anywhere.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字迹需要此权限来统计按键。请在系统设置中为字迹开启；按键不会发送到任何地方。"
+          }
+        }
+      }
+    },
+    "Typing time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打字时长"
+          }
+        }
+      }
+    },
+    "Use estimates": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用估算"
+          }
+        }
+      }
+    },
+    "Which layer is in effect for each app you typed in since launch.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动以来你打过字的每个应用，当前使用的是哪一层采集。"
+          }
+        }
+      }
+    },
+    "With Accessibility, TypeTrace reads what actually reached the screen, so Chinese characters are counted exactly. Without it, counts are estimates.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启辅助功能后，字迹会读取真正上屏的内容，汉字数才是精确的；否则字数只能估算。"
+          }
+        }
+      }
+    },
+    "Workload": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作量"
+          }
+        }
+      }
+    },
+    "characters": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字"
+          }
+        }
+      }
+    },
+    "estimated from key presses": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为按键估算"
+          }
+        }
+      }
+    },
+    "macOS hides typing from every app while a password field is active. Counting resumes on its own.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码框处于活动状态时，macOS 会对所有应用隐藏输入。统计会自动恢复。"
+          }
+        }
+      }
+    },
+    "vs yesterday": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较昨天"
+          }
+        }
+      }
+    }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

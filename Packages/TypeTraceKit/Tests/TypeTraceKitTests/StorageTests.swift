@@ -46,6 +46,20 @@ import Testing
         #expect(sessions.first?.chars == 2 && sessions.first?.inserted == "hi")
     }
 
+    @Test func requeuedBatchIsDrainedAgainWithoutLoss() {
+        var engine = CaptureEngine(preciseEnabled: false)
+        var agg = Aggregator()
+        var typist = Typist()
+        for e in typist.letters("hello") { agg.add(engine.key(e)) }
+        let failed = agg.drain()
+        agg.requeue(failed)
+        for e in typist.letters("yo") { agg.add(engine.key(e)) }
+        let retry = agg.drain()
+        #expect(retry.stats.reduce(0) { $0 + $1.keystrokes } == 7)
+        #expect(retry.keys.reduce(0) { $0 + $1.presses } == 7)
+        #expect(retry.sessions.count == 1 && retry.sessions[0].keystrokes == 7)
+    }
+
     @Test func contentOnlyKeptWhenRecording() {
         for recording in [false, true] {
             var engine = CaptureEngine()

@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum Page: String, CaseIterable, Identifiable {
+enum Route: String, CaseIterable, Identifiable {
     case today, trends, workload, apps, keyboard, content, reports, settings
 
     var id: String { rawValue }
@@ -31,47 +31,97 @@ enum Page: String, CaseIterable, Identifiable {
         }
     }
 
-    static let primary: [Page] = [.today, .trends, .workload, .apps, .keyboard, .content, .reports]
+    static let primary: [Route] = [.today, .trends, .workload, .apps, .keyboard, .content, .reports]
 }
 
 struct MainWindow: View {
-    @State private var page: Page? = .today
+    @State private var page: Route
+
+    init(initial: Route = .today) {
+        _page = State(initialValue: initial)
+    }
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: $page) {
-                Section {
-                    ForEach(Page.primary) { page in
-                        Label(page.title, systemImage: page.symbol).tag(page)
-                    }
-                }
-                Section {
-                    Label(Page.settings.title, systemImage: Page.settings.symbol).tag(Page.settings)
+        HStack(spacing: 0) {
+            Sidebar(selection: $page)
+            Divider().ignoresSafeArea()
+            Group {
+                switch page {
+                case .today: TodayView()
+                case .trends: TrendsView()
+                case .settings: SettingsView()
+                case let other: PagePlaceholder(page: other)
                 }
             }
-            .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 240)
-        } detail: {
-            PagePlaceholder(page: page ?? .today)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(minWidth: 860, minHeight: 560)
+        .frame(minWidth: 900, minHeight: 580)
+        .background(Theme.Palette.pageFill)
+        .toggleStyle(.switch)
+        .ignoresSafeArea(.container, edges: .top)
+    }
+}
+
+/// The navigation column. Custom-drawn so it looks identical in every context.
+struct Sidebar: View {
+    @Binding var selection: Route
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: Theme.Spacing.s) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 26, height: 26)
+                Text(verbatim: "TypeTrace").font(.system(size: 14, weight: .semibold))
+            }
+            .padding(.horizontal, Theme.Spacing.s)
+            .padding(.bottom, Theme.Spacing.l)
+            ForEach(Route.primary) { route in row(route) }
+            Spacer()
+            row(.settings)
+        }
+        .padding(.horizontal, Theme.Spacing.m)
+        .padding(.top, 52)
+        .padding(.bottom, Theme.Spacing.l)
+        .frame(width: 196)
+        .frame(maxHeight: .infinity)
+        .background(Theme.Palette.sidebarFill)
+    }
+
+    private func row(_ route: Route) -> some View {
+        let selected = selection == route
+        return Button {
+            selection = route
+        } label: {
+            HStack(spacing: Theme.Spacing.m) {
+                Image(systemName: route.symbol)
+                    .frame(width: 18)
+                    .foregroundStyle(selected ? Theme.Palette.accent : .secondary)
+                Text(route.title)
+                    .foregroundStyle(selected ? .primary : .secondary)
+                Spacer()
+            }
+            .font(.system(size: 13, weight: selected ? .semibold : .regular))
+            .padding(.horizontal, Theme.Spacing.s)
+            .padding(.vertical, 7)
+            .background(selected ? Theme.Palette.accent.opacity(0.14) : .clear,
+                        in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
 /// Stand-in until each page is built in its milestone.
 struct PagePlaceholder: View {
-    let page: Page
+    let page: Route
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                Text(page.title).font(Theme.Typography.pageTitle)
-                Card {
-                    Label("Coming soon", systemImage: page.symbol)
-                        .foregroundStyle(.secondary)
-                }
+        Page(title: page.title) {
+            Card {
+                Label("Coming soon", systemImage: page.symbol)
+                    .foregroundStyle(.secondary)
             }
-            .padding(Theme.Spacing.xl)
         }
-        .background(Theme.Palette.pageFill)
     }
 }

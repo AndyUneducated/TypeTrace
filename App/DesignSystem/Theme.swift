@@ -23,6 +23,7 @@ enum Theme {
         static let positive = Color(red: 0.24, green: 0.70, blue: 0.52)
         static let cardFill = Color(nsColor: .controlBackgroundColor)
         static let pageFill = Color(nsColor: .windowBackgroundColor)
+        static let sidebarFill = Color.primary.opacity(0.035)
         static let hairline = Color.primary.opacity(0.08)
         /// Ordered palette for categorical charts (apps, categories).
         static let series: [Color] = [

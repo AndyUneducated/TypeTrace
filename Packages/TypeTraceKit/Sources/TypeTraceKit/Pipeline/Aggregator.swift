@@ -141,6 +141,39 @@ public struct Aggregator: Sendable {
         currentDirty = false
     }
 
+    /// Puts back a batch that could not be written, so it is retried on the next drain.
+    public mutating func requeue(_ batch: Batch) {
+        for d in batch.stats {
+            let minute = Int((d.time / 60).rounded(.down))
+            let key = MinuteKey(minute: minute, bundleID: d.bundleID, inputSourceID: d.inputSourceID)
+            guard var acc = minutes[key] else { minutes[key] = d; continue }
+            acc.keystrokes += d.keystrokes
+            acc.chars += d.chars
+            acc.estimatedChars += d.estimatedChars
+            acc.insertedChars += d.insertedChars
+            acc.pastedChars += d.pastedChars
+            acc.backspaces += d.backspaces
+            acc.compositionBackspaces += d.compositionBackspaces
+            acc.deletedChars += d.deletedChars
+            acc.pastes += d.pastes
+            acc.copies += d.copies
+            acc.cuts += d.cuts
+            acc.undos += d.undos
+            acc.activeMs += d.activeMs
+            minutes[key] = acc
+        }
+        for k in batch.keys {
+            let key = KeyDay(bucket: Int((k.time / 60).rounded(.down)), keyCode: k.keyCode)
+            var acc = keyStats[key] ?? KeyStatDelta(time: k.time, keyCode: k.keyCode)
+            acc.presses += k.presses
+            acc.followedByBackspace += k.followedByBackspace
+            keyStats[key] = acc
+        }
+        for s in batch.sessions {
+            if s.id == current?.id { currentDirty = true } else { closed.insert(s, at: 0) }
+        }
+    }
+
     /// Closes the open session if it has been idle past the gap.
     public mutating func tick(now: TimeInterval) {
         if let s = current, now - s.end > sessionGap { closeCurrent() }
