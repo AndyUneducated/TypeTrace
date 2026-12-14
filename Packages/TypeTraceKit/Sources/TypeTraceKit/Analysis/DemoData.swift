@@ -98,3 +98,31 @@ public enum DemoData {
         try store.apply(batch)
     }
 }
+
+extension DemoData {
+    /// A few sample text segments for the demo Content page.
+    public static func seedTexts(_ store: Store, cipher: ContentCipher, now: Date = Date()) throws {
+        let samples: [(String, Double, String, [String])] = [
+            ("com.apple.Notes", 9.4, "周会记录：本周完成了采集引擎和存储层，下周开始做分析页面。风险点是部分应用读不到输入框内容。", ["存贮", "分西"]),
+            ("com.tencent.xinWeChat", 10.1, "好的，我下午三点前把文档发你", ["下午两点"]),
+            ("com.apple.dt.Xcode", 10.6, "func settle() { guard !options.paused else { return } }", ["retrun", "optoins"]),
+            ("com.electron.lark", 11.2, "这个方案我看了，整体没问题。有两个小建议：一是把估算值和精确值在界面上区分开，二是导出文件要加密。", ["两个小意见"]),
+            ("com.apple.mail", 14.3, "Hi team, the first build is ready for testing. Notes and known gaps are in the README.", ["teh", "raedy"]),
+            ("com.apple.Notes", 15.8, "待办：写 README 的架构图；补充导入导出的测试；检查深色模式下的对比度。", ["代办"]),
+            ("com.google.Chrome", 16.5, "macOS accessibility API focused element value", []),
+        ]
+        let dayStart = Calendar.current.startOfDay(for: now).timeIntervalSince1970
+        var sessions: [SessionRecord] = []
+        for (index, sample) in samples.enumerated() {
+            let start = dayStart + sample.1 * 3600
+            var s = SessionRecord(id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index))!,
+                                  bundleID: sample.0, start: start, end: start + 70)
+            s.inserted = sample.2
+            s.deleted = sample.3
+            s.chars = CharCounts(counting: sample.2).total
+            s.keystrokes = s.chars * 2
+            sessions.append(s)
+        }
+        try store.apply(Batch(sessions: sessions), cipher: cipher)
+    }
+}

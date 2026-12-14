@@ -37,8 +37,13 @@ enum Route: String, CaseIterable, Identifiable {
 struct MainWindow: View {
     @State private var page: Route
 
-    init(initial: Route = .today) {
+    private let startUnlocked: Bool
+    private let reportTab: ReportsView.Tab
+
+    init(initial: Route = .today, unlocked: Bool = false, reportTab: ReportsView.Tab = .summary) {
         _page = State(initialValue: initial)
+        startUnlocked = unlocked
+        self.reportTab = reportTab
     }
 
     var body: some View {
@@ -52,8 +57,9 @@ struct MainWindow: View {
                 case .workload: WorkloadView()
                 case .apps: AppsView()
                 case .keyboard: KeyboardView()
+                case .content: ContentView(startUnlocked: startUnlocked)
+                case .reports: ReportsView(initialTab: reportTab)
                 case .settings: SettingsView()
-                case let other: PagePlaceholder(page: other)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -112,19 +118,5 @@ struct Sidebar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// Stand-in until each page is built in its milestone.
-struct PagePlaceholder: View {
-    let page: Route
-
-    var body: some View {
-        Page(title: page.title) {
-            Card {
-                Label("Coming soon", systemImage: page.symbol)
-                    .foregroundStyle(.secondary)
-            }
-        }
     }
 }

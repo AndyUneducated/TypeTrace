@@ -122,6 +122,11 @@ final class CaptureController: @unchecked Sendable {
         }
     }
 
+    /// Drops typed text still held in memory. Call before erasing stored text.
+    func discardText() {
+        queue.sync { aggregator.discardContent() }
+    }
+
     func currentDiagnostics() -> [Diagnostic] {
         queue.sync { diagnostics.values.sorted { $0.lastSeen > $1.lastSeen } }
     }

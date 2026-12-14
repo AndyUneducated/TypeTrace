@@ -1,4 +1,5 @@
 import CommonCrypto
+import Compression
 import CryptoKit
 import Foundation
 
@@ -9,6 +10,9 @@ import Foundation
 public enum BackupArchive {
     static let magic = Data("TYPETRACE\n".utf8)
     public static let defaultRounds = 600_000
+    /// Largest archive and largest decompressed payload that will be opened.
+    public static let maxArchiveBytes = 512 << 20
+    public static let maxPayloadBytes = 2 << 30
 
     struct Header: Codable {
         var format = 1
@@ -41,6 +45,7 @@ public enum BackupArchive {
 
     public static func open(_ data: Data, password: String) throws -> BackupPayload {
         guard data.count > magic.count + 4, data.prefix(magic.count) == magic else { throw BackupError.notABackup }
+        guard data.count <= maxArchiveBytes else { throw BackupError.tooLarge }
         let lengthBytes = data.subdata(in: magic.count..<(magic.count + 4))
         let length = Int(lengthBytes.reduce(UInt32(0)) { ($0 << 8) | UInt32($1) })
         let headerStart = magic.count + 4
@@ -48,7 +53,7 @@ public enum BackupArchive {
         let headerData = data.subdata(in: headerStart..<(headerStart + length))
         guard let header = try? JSONDecoder().decode(Header.self, from: headerData) else { throw BackupError.notABackup }
         guard header.format == 1, header.kdf == "pbkdf2-sha256", header.compression == "zlib",
-              header.rounds > 0, header.rounds <= 10_000_000 else {
+              header.rounds > 0, header.rounds <= 2_000_000, header.salt.count >= 16 else {
             throw BackupError.unsupportedFormat(header.format)
         }
         let key = try deriveKey(password: password, salt: header.salt, rounds: header.rounds)
@@ -59,13 +64,32 @@ public enum BackupArchive {
         } catch {
             throw BackupError.wrongPassword
         }
-        let json = try (compressed as NSData).decompressed(using: .zlib) as Data
-        return try JSONDecoder().decode(BackupPayload.self, from: json)
+        return try JSONDecoder().decode(BackupPayload.self, from: try inflate(compressed, limit: maxPayloadBytes))
+    }
+
+    /// Decompresses in pieces and stops at `limit`, so a small malicious file
+    /// cannot expand until memory runs out.
+    static func inflate(_ data: Data, limit: Int) throws -> Data {
+        var out = Data()
+        let filter = try OutputFilter(.decompress, using: .zlib) { chunk in
+            guard let chunk else { return }
+            guard out.count + chunk.count <= limit else { throw BackupError.tooLarge }
+            out.append(chunk)
+        }
+        var offset = 0
+        while offset < data.count {
+            let end = min(offset + (1 << 20), data.count)
+            try filter.write(data.subdata(in: offset..<end))
+            offset = end
+        }
+        try filter.finalize()
+        return out
     }
 
     static func deriveKey(password: String, salt: Data, rounds: Int) throws -> SymmetricKey {
         var derived = [UInt8](repeating: 0, count: 32)
-        let passwordBytes = Array(password.utf8)
+        // The same password must give the same key however the keyboard composed it.
+        let passwordBytes = Array(password.precomposedStringWithCanonicalMapping.utf8)
         let status = salt.withUnsafeBytes { saltBytes in
             CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), passwordBytes.map { Int8(bitPattern: $0) }, passwordBytes.count,
                                  saltBytes.bindMemory(to: UInt8.self).baseAddress, salt.count,

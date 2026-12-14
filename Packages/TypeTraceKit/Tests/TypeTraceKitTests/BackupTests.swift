@@ -113,4 +113,72 @@ import Testing
         #expect(try store.textSegmentCount() == 0)
         #expect(try store.textErasedBefore() > 0)
     }
+
+    @Test func openSessionCannotWriteBackErasedText() throws {
+        let store = try source()
+        try store.eraseText(before: BackupTests.t0 + 1000, permanent: true)
+        var session = SessionRecord(id: UUID(), bundleID: "a", start: BackupTests.t0 + 500, end: BackupTests.t0 + 2000)
+        session.inserted = "typed before and after the erase"
+        try store.apply(Batch(sessions: [session]), cipher: cipherA)
+        #expect(try store.textSegmentCount() == 0)
+        session.start = BackupTests.t0 + 1500
+        session.id = UUID()
+        try store.apply(Batch(sessions: [session]), cipher: cipherA)
+        #expect(try store.textSegmentCount() == 1)
+    }
+
+    @Test func discardContentDropsTextHeldInMemory() {
+        var engine = CaptureEngine()
+        var agg = Aggregator(recordContent: true)
+        var typist = Typist()
+        agg.add(engine.focusChanged(to: field("")))
+        for e in typist.letters("secret") { agg.add(engine.key(e)) }
+        agg.add(engine.snapshot(field("secret")))
+        agg.discardContent()
+        #expect(agg.drain().sessions.allSatisfy { !$0.hasContent })
+    }
+
+    @Test func hostilePayloadsAreRejected() throws {
+        let good = try source().exportPayload(cipher: cipherA)
+        let target = try Store(path: nil, deviceID: "mac-b")
+        func mutated(_ column: String, _ value: BackupValue) -> BackupPayload {
+            var p = good
+            p.tables["minute_stat"]![0][column] = value
+            return p
+        }
+        for bad in [mutated("keystrokes", .string("lots")), mutated("keystrokes", .int(.max)), mutated("han", .int(-5)),
+                    mutated("minute", .double(1.5)), mutated("bundle_id", .int(3)), mutated("utc_offset", .int(10_000_000)),
+                    mutated("device_id", .null)] {
+            #expect(throws: BackupError.invalidData) { try target.importPayload(bad, cipher: cipherB) }
+        }
+        #expect(try target.totals(from: 0, to: 2_000_000_000).keystrokes == 0)
+    }
+
+    @Test func futureWatermarkIsCapped() throws {
+        var payload = try source().exportPayload(cipher: cipherA)
+        payload.textErasedBefore = 1e18
+        let target = try Store(path: nil, deviceID: "mac-b")
+        let now = Date(timeIntervalSince1970: BackupTests.t0)
+        try target.importPayload(payload, cipher: cipherB, now: now)
+        #expect(try target.textErasedBefore() == BackupTests.t0 + 86400)
+    }
+
+    @Test func decompressionIsCapped() throws {
+        let big = Data(repeating: 0x41, count: 4 << 20)
+        let packed = try (big as NSData).compressed(using: .zlib) as Data
+        #expect(try BackupArchive.inflate(packed, limit: 8 << 20) == big)
+        #expect(throws: BackupError.tooLarge) { try BackupArchive.inflate(packed, limit: 1 << 20) }
+    }
+
+    @Test func csvFieldsCannotBecomeFormulas() {
+        #expect(Store.csvField("=HYPERLINK(1)") == "'=HYPERLINK(1)")
+        #expect(Store.csvField("a,b") == "\"a,b\"")
+        #expect(Store.csvField("com.apple.Notes") == "com.apple.Notes")
+    }
+
+    @Test func passwordIsNormalised() throws {
+        let payload = try source().exportPayload(cipher: nil)
+        let data = try BackupArchive.seal(payload, password: "caf\u{00E9}", rounds: 1000)
+        #expect(try BackupArchive.open(data, password: "cafe\u{0301}").rowCount == payload.rowCount)
+    }
 }

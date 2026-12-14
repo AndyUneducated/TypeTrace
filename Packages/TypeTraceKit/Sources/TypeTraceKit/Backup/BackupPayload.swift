@@ -114,9 +114,12 @@ extension Store {
             var texts: [BackupPayload.Text] = []
             if let cipher {
                 for row in try Row.fetchAll(db, sql: "SELECT * FROM content_segment ORDER BY start") {
-                    let deletedJSON = try cipher.open(row["deleted"])
+                    // A segment sealed with a key that no longer exists cannot be read; leave it out
+                    // rather than failing the whole backup.
+                    guard let inserted = try? cipher.open(row["inserted"]),
+                          let deletedJSON = try? cipher.open(row["deleted"]) else { continue }
                     texts.append(.init(sessionID: row["session_id"], deviceID: row["device_id"], bundleID: row["bundle_id"],
-                                       start: row["start"], end: row["end"], inserted: try cipher.open(row["inserted"]),
+                                       start: row["start"], end: row["end"], inserted: inserted,
                                        deleted: (try? JSONDecoder().decode([String].self, from: Data(deletedJSON.utf8))) ?? []))
                 }
             }
@@ -131,8 +134,9 @@ extension Store {
     /// importing the same or an older backup twice changes nothing. Text needs a
     /// cipher to be stored; text older than either erase watermark is skipped.
     @discardableResult
-    public func importPayload(_ payload: BackupPayload, cipher: ContentCipher?) throws -> ImportSummary {
+    public func importPayload(_ payload: BackupPayload, cipher: ContentCipher?, now: Date = Date()) throws -> ImportSummary {
         guard payload.format == 1 else { throw BackupError.unsupportedFormat(payload.format) }
+        try Store.validate(payload)
         var summary = ImportSummary()
         try db.write { db in
             for table in Store.backupTables {
@@ -174,7 +178,9 @@ extension Store {
 
             let local = try String.fetchOne(db, sql: "SELECT value FROM meta WHERE key = ?",
                                             arguments: [Store.erasedBeforeKey]).flatMap(Double.init) ?? 0
-            let watermark = max(local, payload.textErasedBefore)
+            // A watermark in the future would silently block all text; cap it at a day ahead.
+            let imported = min(max(0, payload.textErasedBefore), now.timeIntervalSince1970 + 86400)
+            let watermark = max(local, imported)
             if watermark > local {
                 try db.execute(sql: "INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)",
                                arguments: [Store.erasedBeforeKey, String(watermark)])
@@ -200,6 +206,45 @@ extension Store {
             summary.devices = try String.fetchAll(db, sql: "SELECT id FROM device ORDER BY first_seen")
         }
         return summary
+    }
+
+    // MARK: Validation
+
+    private static let textColumns: Set<String> = ["id", "name", "bundle_id", "category", "device_id", "input_source", "day"]
+    private static let realColumns: Set<String> = ["start", "end", "first_seen"]
+    private static let maxCounter: Int64 = 1 << 40
+
+    /// Rejects a payload whose cells have the wrong type or absurd values, so a
+    /// damaged or hostile file cannot poison the database.
+    static func validate(_ payload: BackupPayload) throws {
+        for table in backupTables {
+            for row in payload.tables[table.name] ?? [] {
+                for column in table.columns {
+                    let value = row[column] ?? .null
+                    if textColumns.contains(column) {
+                        guard case let .string(text) = value, text.utf8.count <= 512 else { throw BackupError.invalidData }
+                    } else if realColumns.contains(column) {
+                        let number: Double
+                        switch value {
+                        case let .double(v): number = v
+                        case let .int(v): number = Double(v)
+                        default: throw BackupError.invalidData
+                        }
+                        guard number.isFinite, number >= 0, number < 1e11 else { throw BackupError.invalidData }
+                    } else {
+                        guard case let .int(number) = value else { throw BackupError.invalidData }
+                        let range: ClosedRange<Int64> = column == "utc_offset" ? -86_400...86_400 : 0...maxCounter
+                        guard range.contains(number) else { throw BackupError.invalidData }
+                    }
+                }
+            }
+        }
+        for text in payload.texts {
+            guard text.start.isFinite, text.end.isFinite, text.start >= 0, text.end < 1e11,
+                  text.sessionID.utf8.count <= 64, text.deviceID.utf8.count <= 512, text.bundleID.utf8.count <= 512 else {
+                throw BackupError.invalidData
+            }
+        }
     }
 
     // MARK: Erasing
@@ -263,8 +308,7 @@ extension Store {
                     switch value.storage {
                     case let .int64(v): fields.append(String(v))
                     case let .double(v): fields.append(String(v))
-                    case let .string(v): fields.append(v.contains(where: { ",\"\n".contains($0) })
-                        ? "\"" + v.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : v)
+                    case let .string(v): fields.append(Store.csvField(v))
                     default: fields.append("")
                     }
                 }
@@ -280,4 +324,6 @@ public enum BackupError: Error, Equatable {
     case unsupportedFormat(Int)
     case wrongPassword
     case emptyPassword
+    case invalidData
+    case tooLarge
 }

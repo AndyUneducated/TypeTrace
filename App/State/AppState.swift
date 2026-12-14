@@ -39,6 +39,8 @@ final class AppState {
     var forceChromium: Bool { didSet { save("forceChromium", forceChromium); pushOptions() } }
     var workStartHour: Int { didSet { defaults.set(workStartHour, forKey: "workStartHour") } }
     var workEndHour: Int { didSet { defaults.set(workEndHour, forKey: "workEndHour") } }
+    var retention: Retention { didSet { defaults.set(retention.rawValue, forKey: "retentionDays"); applyRetention() } }
+    @ObservationIgnored var cachedCipher: ContentCipher?
     /// The period the analysis pages are showing.
     var range = TimeRange()
     var language: Language { didSet { defaults.set(language.rawValue, forKey: "language") } }
@@ -77,6 +79,8 @@ final class AppState {
 
     init() {
         defaults.register(defaults: ["preciseEnabled": true, "workStartHour": 9, "workEndHour": 18])
+        defaults.register(defaults: ["retentionDays": 90])
+        retention = Retention(rawValue: defaults.integer(forKey: "retentionDays")) ?? .days90
         workStartHour = defaults.integer(forKey: "workStartHour")
         workEndHour = defaults.integer(forKey: "workEndHour")
         preciseEnabled = defaults.bool(forKey: "preciseEnabled")
@@ -97,6 +101,7 @@ final class AppState {
         if AppState.isDemo {
             store = try! Store(path: nil, deviceID: "demo")
             try? DemoData.seed(store)
+            if let cipher = contentCipher() { try? DemoData.seedTexts(store, cipher: cipher) }
             inputMonitoringGranted = true
             accessibilityGranted = true
             return
@@ -114,6 +119,7 @@ final class AppState {
         }
         self.controller = controller
         controller.start(options: options)
+        applyRetention()
         refreshStatus()
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil,
                                                queue: .main) { [weak self] _ in
@@ -143,7 +149,10 @@ final class AppState {
 
     private func refreshStatus() {
         let day = Series.dayNumber(Date())
-        if day != todayNumber { todayNumber = day }
+        if day != todayNumber {
+            todayNumber = day
+            applyRetention()
+        }
         if AppState.isDemo { return }
         inputMonitoringGranted = Permissions.inputMonitoring
         let accessibility = Permissions.accessibility
@@ -172,6 +181,10 @@ final class AppState {
     func open(_ url: String) {
         if let url = URL(string: url) { NSWorkspace.shared.open(url) }
     }
+
+    func discardPendingText() { controller?.discardText() }
+
+    func bumpRevision() { revision += 1 }
 
     func diagnostics() -> [CaptureController.Diagnostic] { controller?.currentDiagnostics() ?? [] }
 

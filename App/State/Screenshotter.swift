@@ -12,8 +12,10 @@ enum Screenshotter {
         for language in [AppState.Language.en, .zhHans] {
             state.language = language
             for (appearanceName, suffix) in [(NSAppearance.Name.aqua, "light"), (.darkAqua, "dark")] {
-                for route in Route.allCases {
-                    let root = MainWindow(initial: route)
+                let shots: [(Route, ReportsView.Tab, String)] = Route.allCases.map { ($0, .summary, $0.rawValue) }
+                    + [(.reports, .year, "reports-year"), (.reports, .calendar, "reports-calendar")]
+                for (route, reportTab, shotName) in shots {
+                    let root = MainWindow(initial: route, unlocked: true, reportTab: reportTab)
                         .environment(state)
                         .environment(\.locale, state.locale)
                         .frame(width: size.width, height: size.height)
@@ -29,7 +31,7 @@ enum Screenshotter {
                     host.layoutSubtreeIfNeeded()
                     if let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
                         host.cacheDisplay(in: host.bounds, to: rep)
-                        let name = "\(route.rawValue)-\(suffix)-\(language == .en ? "en" : "zh").png"
+                        let name = "\(shotName)-\(suffix)-\(language == .en ? "en" : "zh").png"
                         try? rep.representation(using: .png, properties: [:])?
                             .write(to: URL(fileURLWithPath: directory).appendingPathComponent(name))
                     }

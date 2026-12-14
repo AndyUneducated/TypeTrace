@@ -8,7 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ZH = {
     # Navigation
     "Today": "今天", "Trends": "趋势", "Workload": "工作量", "Apps": "应用", "Keyboard": "键盘",
-    "Content": "内容", "Reports": "报告", "Settings": "设置", "Coming soon": "即将推出",
+    "Content": "内容", "Reports": "报告", "Settings": "设置", 
     # Menu bar
     "Open TypeTrace": "打开字迹", "Quit": "退出", "Input Monitoring is off": "输入监控未开启",
     # Today
@@ -82,6 +82,52 @@ ZH = {
     "Speed and corrections through the day": "全天的速度与纠错", "Corrections per 1,000 keys": "每千次按键的纠错数",
     "Working day": "工作日时段",
     "Typing outside these hours is shown as after-hours on the Workload page.": "这个时段以外的打字，会在工作量页显示为工作时间以外。",
+    # Content and data
+    "show the text you typed": "显示你打过的字", "Your typed text is locked": "打字原文已锁定",
+    "Text is stored encrypted on this Mac and only shown after you confirm it is you.": "原文加密保存在这台 Mac 上，确认是你本人后才会显示。",
+    "Unlock": "解锁", "Text recording is off": "未开启原文记录",
+    "TypeTrace only counts characters. Turn on “Record typed text” in Settings to keep what you type, encrypted on this Mac.":
+        "字迹目前只统计字数。在设置中开启“记录打字原文”后，才会把你打的字加密保存在这台 Mac 上。",
+    "Unlock earlier text": "解锁之前的原文", "No text recorded on this day": "这一天没有记录原文", "No matches": "没有匹配的内容",
+    "Search all text": "搜索全部原文", "Lock": "锁定", "Most typed": "最常打的词", "Most deleted": "最常删掉的内容",
+    "Your data": "你的数据", "Keep typed text for": "原文保留时间",
+    "Older text is deleted automatically. Counts are always kept.": "更早的原文会自动删除。统计数字始终保留。",
+    "30 days": "30 天", "90 days": "90 天", "1 year": "1 年", "Forever": "永久",
+    "Full backup": "完整备份",
+    "One encrypted file with everything, including text. Use it to move to another Mac; importing merges and never duplicates.":
+        "一个加密文件，包含全部数据和原文。可用来迁移到另一台 Mac；导入会合并，不会重复计数。",
+    "Export…": "导出…", "Import…": "导入…", "Spreadsheet export": "导出表格",
+    "Counts per minute as CSV. Never contains text.": "按分钟的统计数字，CSV 格式。不含任何原文。",
+    "Export CSV…": "导出 CSV…", "Erase": "清除",
+    "Erasing cannot be undone, and erased text is not restored by later imports.": "清除无法撤销，之后导入备份也不会恢复已清除的原文。",
+    "Erase text…": "清除原文…", "Erase everything…": "清除全部数据…",
+    "Nothing leaves this Mac unless you export it. TypeTrace contains no networking code.": "除非你主动导出，数据不会离开这台 Mac。字迹不含任何网络代码。",
+    "Erase all typed text?": "清除全部打字原文？", "Erase text": "清除原文",
+    "Counts stay. The text itself is deleted for good.": "统计数字保留，原文将被永久删除。",
+    "Erase everything?": "清除全部数据？", "Erase everything": "清除全部数据",
+    "All counts, sessions and text are deleted from this Mac. Importing a backup later can bring counts back, but never erased text.": "所有统计、段落和原文都会从这台 Mac 上删除。之后导入备份可以恢复统计数字，但已清除的原文不会恢复。",
+    "The text key could not be read from the Keychain, so the backup was not made.": "无法从钥匙串读取原文密钥，备份未生成。",
+    "This backup contains invalid data and was not imported.": "这份备份包含无效数据，未导入。",
+    "This backup is too large to open.": "这份备份过大，无法打开。",
+    "Text segments skipped": "跳过的原文段落",
+    "Protect this backup": "为备份设置密码", "Open backup": "打开备份",
+    "Choose a password. Without it the backup cannot be opened, and it cannot be recovered.": "请设置一个密码。没有它就无法打开备份，密码也无法找回。",
+    "Enter the password this backup was exported with.": "请输入导出这份备份时设置的密码。",
+    "Password": "密码", "Repeat password": "再次输入密码", "Cancel": "取消", "Export": "导出", "Import": "导入",
+    "Imported": "已导入记录", "Text segments": "原文段落",
+    "The password is wrong, or the file is damaged.": "密码错误，或文件已损坏。",
+    "This is not a TypeTrace backup file.": "这不是字迹的备份文件。",
+    "This backup was made by a newer version of TypeTrace.": "这份备份由更新版本的字迹创建。",
+    "Enter a password.": "请输入密码。",
+    # Reports
+    "Summary": "摘要", "Year in review": "年度回顾", "Calendar": "日历",
+    "Weekly report": "周报", "Monthly report": "月报", "Active days": "有打字的天数",
+    "Busiest day": "最忙的一天", "Busiest hour": "最忙的时段", "Most used app": "最常用的应用",
+    "Chinese share": "中文占比", "Longest run of active days": "最长连续打字天数",
+    "Save image…": "保存图片…", "The image contains numbers only, never text you typed.": "图片只包含数字，不含任何打字原文。",
+    "The image could not be created.": "无法生成图片。", "Click a day to open it in Trends.": "点击某一天，在趋势页中查看。",
+    "characters typed this year": "今年打的字", "Books' worth": "相当于几本书", "Longest streak": "最长连续天数",
+    "Month by month": "逐月", "Top apps": "最常用的应用",
 }
 
 # String literals that are not user-facing text.

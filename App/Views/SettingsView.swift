@@ -60,6 +60,7 @@ struct SettingsView: View {
                 }
                 .disabled(!state.preciseEnabled)
             }
+            DataSettings()
             Card("Permissions") {
                 PermissionRow(name: "Input Monitoring", granted: state.inputMonitoringGranted) {
                     state.requestInputMonitoring()

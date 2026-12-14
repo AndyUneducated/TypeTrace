@@ -174,6 +174,16 @@ public struct Aggregator: Sendable {
         }
     }
 
+    /// Forgets all text held in memory (the user erased their text).
+    public mutating func discardContent() {
+        current?.inserted = ""
+        current?.deleted = []
+        for i in closed.indices {
+            closed[i].inserted = ""
+            closed[i].deleted = []
+        }
+    }
+
     /// Closes the open session if it has been idle past the gap.
     public mutating func tick(now: TimeInterval) {
         if let s = current, now - s.end > sessionGap { closeCurrent() }

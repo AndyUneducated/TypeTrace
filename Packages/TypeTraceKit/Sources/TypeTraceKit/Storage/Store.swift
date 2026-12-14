@@ -78,6 +78,14 @@ public final class Store: Sendable {
         return m
     }
 
+    /// Quotes a CSV field and defuses values a spreadsheet would run as a formula.
+    static func csvField(_ value: String) -> String {
+        var v = value
+        if let first = v.first, "=+-@\t\r".contains(first) { v = "'" + v }
+        guard v.contains(where: { ",\"\n\r".contains($0) }) else { return v }
+        return "\"" + v.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+
     /// Local calendar day ("2026-12-13") for a moment, using the offset in effect then.
     func localDay(_ time: TimeInterval) -> String {
         Store.dayString(time: time, offset: offsetProvider(Date(timeIntervalSince1970: time)))
@@ -144,6 +152,10 @@ public final class Store: Sendable {
                     followed_by_backspace = followed_by_backspace + excluded.followed_by_backspace
                 """, arguments: [device, localDay(k.time), Int(k.keyCode), k.presses, k.followedByBackspace])
             }
+            // Text from before an explicit erase must never be written back, even by
+            // a session that was still open when the user erased.
+            let erasedBefore = try String.fetchOne(db, sql: "SELECT value FROM meta WHERE key = ?",
+                                                   arguments: [Store.erasedBeforeKey]).flatMap(Double.init) ?? 0
             for s in batch.sessions {
                 let offset = offsetProvider(Date(timeIntervalSince1970: s.start))
                 try db.execute(sql: """
@@ -153,7 +165,7 @@ public final class Store: Sendable {
                     chars = excluded.chars, backspaces = excluded.backspaces, peak_kpm = excluded.peak_kpm
                 """, arguments: [s.id.uuidString, device, s.bundleID, s.start, s.end, offset,
                                  s.keystrokes, s.chars, s.backspaces, s.peakKPM])
-                if let cipher, s.hasContent {
+                if let cipher, s.hasContent, s.start >= erasedBefore {
                     let deleted = String(decoding: try JSONEncoder().encode(s.deleted), as: UTF8.self)
                     try db.execute(sql: """
                     INSERT INTO content_segment (session_id, device_id, bundle_id, start, end, char_count, inserted, deleted)

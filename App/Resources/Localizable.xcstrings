@@ -1,6 +1,36 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "1 year": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 年"
+          }
+        }
+      }
+    },
+    "30 days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 天"
+          }
+        }
+      }
+    },
+    "90 days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90 天"
+          }
+        }
+      }
+    },
     "A session is a run of typing in one app with no pause over 30 seconds.": {
       "localizations": {
         "zh-Hans": {
@@ -27,6 +57,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "辅助功能"
+          }
+        }
+      }
+    },
+    "Active days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有打字的天数"
+          }
+        }
+      }
+    },
+    "All counts, sessions and text are deleted from this Mac. Importing a backup later can bring counts back, but never erased text.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有统计、段落和原文都会从这台 Mac 上删除。之后导入备份可以恢复统计数字，但已清除的原文不会恢复。"
           }
         }
       }
@@ -111,6 +161,16 @@
         }
       }
     },
+    "Books' worth": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相当于几本书"
+          }
+        }
+      }
+    },
     "Breaks": {
       "localizations": {
         "zh-Hans": {
@@ -131,12 +191,52 @@
         }
       }
     },
+    "Busiest day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最忙的一天"
+          }
+        }
+      }
+    },
+    "Busiest hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最忙的时段"
+          }
+        }
+      }
+    },
     "By session length": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "按段落长度"
+          }
+        }
+      }
+    },
+    "Calendar": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日历"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
           }
         }
       }
@@ -221,6 +321,26 @@
         }
       }
     },
+    "Chinese share": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中文占比"
+          }
+        }
+      }
+    },
+    "Choose a password. Without it the backup cannot be opened, and it cannot be recovered.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请设置一个密码。没有它就无法打开备份，密码也无法找回。"
+          }
+        }
+      }
+    },
     "Click a bar to look closer": {
       "localizations": {
         "zh-Hans": {
@@ -231,22 +351,22 @@
         }
       }
     },
+    "Click a day to open it in Trends.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击某一天，在趋势页中查看。"
+          }
+        }
+      }
+    },
     "Code": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "写代码"
-          }
-        }
-      }
-    },
-    "Coming soon": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "即将推出"
           }
         }
       }
@@ -297,6 +417,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "每千次按键的纠错数"
+          }
+        }
+      }
+    },
+    "Counts per minute as CSV. Never contains text.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按分钟的统计数字，CSV 格式。不含任何原文。"
+          }
+        }
+      }
+    },
+    "Counts stay. The text itself is deleted for good.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "统计数字保留，原文将被永久删除。"
           }
         }
       }
@@ -357,6 +497,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑操作"
+          }
+        }
+      }
+    },
+    "Enter a password.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入密码。"
+          }
+        }
+      }
+    },
+    "Enter the password this backup was exported with.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入导出这份备份时设置的密码。"
+          }
+        }
+      }
+    },
+    "Erase": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        }
+      }
+    },
+    "Erase all typed text?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除全部打字原文？"
+          }
+        }
+      }
+    },
+    "Erase everything": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除全部数据"
+          }
+        }
+      }
+    },
+    "Erase everything?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除全部数据？"
+          }
+        }
+      }
+    },
+    "Erase everything…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除全部数据…"
+          }
+        }
+      }
+    },
+    "Erase text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除原文"
+          }
+        }
+      }
+    },
+    "Erase text…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除原文…"
+          }
+        }
+      }
+    },
+    "Erasing cannot be undone, and erased text is not restored by later imports.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除无法撤销，之后导入备份也不会恢复已清除的原文。"
           }
         }
       }
@@ -441,6 +681,36 @@
         }
       }
     },
+    "Export": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出"
+          }
+        }
+      }
+    },
+    "Export CSV…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出 CSV…"
+          }
+        }
+      }
+    },
+    "Export…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出…"
+          }
+        }
+      }
+    },
     "First key": {
       "localizations": {
         "zh-Hans": {
@@ -481,6 +751,26 @@
         }
       }
     },
+    "Forever": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久"
+          }
+        }
+      }
+    },
+    "Full backup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整备份"
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "zh-Hans": {
@@ -517,6 +807,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "每个键按下的次数"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入"
+          }
+        }
+      }
+    },
+    "Imported": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已导入记录"
+          }
+        }
+      }
+    },
+    "Import…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入…"
           }
         }
       }
@@ -577,6 +897,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "把你打的字加密保存在这台 Mac 上。默认关闭；粘贴的内容和密码永不保存。"
+          }
+        }
+      }
+    },
+    "Keep typed text for": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文保留时间"
           }
         }
       }
@@ -691,6 +1021,16 @@
         }
       }
     },
+    "Lock": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定"
+          }
+        }
+      }
+    },
     "Longest break": {
       "localizations": {
         "zh-Hans": {
@@ -701,12 +1041,32 @@
         }
       }
     },
+    "Longest run of active days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最长连续打字天数"
+          }
+        }
+      }
+    },
     "Longest session": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "最长一段"
+          }
+        }
+      }
+    },
+    "Longest streak": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最长连续天数"
           }
         }
       }
@@ -741,6 +1101,26 @@
         }
       }
     },
+    "Month by month": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐月"
+          }
+        }
+      }
+    },
+    "Monthly report": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月报"
+          }
+        }
+      }
+    },
     "More": {
       "localizations": {
         "zh-Hans": {
@@ -771,12 +1151,42 @@
         }
       }
     },
+    "Most deleted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最常删掉的内容"
+          }
+        }
+      }
+    },
     "Most pressed": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "按得最多"
+          }
+        }
+      }
+    },
+    "Most typed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最常打的词"
+          }
+        }
+      }
+    },
+    "Most used app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最常用的应用"
           }
         }
       }
@@ -797,6 +1207,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无应用"
+          }
+        }
+      }
+    },
+    "No matches": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的内容"
+          }
+        }
+      }
+    },
+    "No text recorded on this day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一天没有记录原文"
           }
         }
       }
@@ -841,6 +1271,16 @@
         }
       }
     },
+    "Nothing leaves this Mac unless you export it. TypeTrace contains no networking code.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除非你主动导出，数据不会离开这台 Mac。字迹不含任何网络代码。"
+          }
+        }
+      }
+    },
     "Nothing typed yet today": {
       "localizations": {
         "zh-Hans": {
@@ -871,6 +1311,26 @@
         }
       }
     },
+    "Older text is deleted automatically. Counts are always kept.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更早的原文会自动删除。统计数字始终保留。"
+          }
+        }
+      }
+    },
+    "One encrypted file with everything, including text. Use it to move to another Mac; importing merges and never duplicates.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个加密文件，包含全部数据和原文。可用来迁移到另一台 Mac；导入会合并，不会重复计数。"
+          }
+        }
+      }
+    },
     "Open Settings": {
       "localizations": {
         "zh-Hans": {
@@ -887,6 +1347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开字迹"
+          }
+        }
+      }
+    },
+    "Open backup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开备份"
           }
         }
       }
@@ -917,6 +1387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作时间以外"
+          }
+        }
+      }
+    },
+    "Password": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码"
           }
         }
       }
@@ -1001,6 +1481,16 @@
         }
       }
     },
+    "Protect this backup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为备份设置密码"
+          }
+        }
+      }
+    },
     "Quit": {
       "localizations": {
         "zh-Hans": {
@@ -1041,6 +1531,16 @@
         }
       }
     },
+    "Repeat password": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次输入密码"
+          }
+        }
+      }
+    },
     "Reports": {
       "localizations": {
         "zh-Hans": {
@@ -1057,6 +1557,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复"
+          }
+        }
+      }
+    },
+    "Save image…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存图片…"
+          }
+        }
+      }
+    },
+    "Search all text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索全部原文"
           }
         }
       }
@@ -1121,6 +1641,16 @@
         }
       }
     },
+    "Spreadsheet export": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出表格"
+          }
+        }
+      }
+    },
     "Start counting as soon as you log in.": {
       "localizations": {
         "zh-Hans": {
@@ -1141,12 +1671,142 @@
         }
       }
     },
+    "Summary": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要"
+          }
+        }
+      }
+    },
     "System": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "跟随系统"
+          }
+        }
+      }
+    },
+    "Text is stored encrypted on this Mac and only shown after you confirm it is you.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文加密保存在这台 Mac 上，确认是你本人后才会显示。"
+          }
+        }
+      }
+    },
+    "Text recording is off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未开启原文记录"
+          }
+        }
+      }
+    },
+    "Text segments": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文段落"
+          }
+        }
+      }
+    },
+    "Text segments skipped": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过的原文段落"
+          }
+        }
+      }
+    },
+    "The image contains numbers only, never text you typed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图片只包含数字，不含任何打字原文。"
+          }
+        }
+      }
+    },
+    "The image could not be created.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法生成图片。"
+          }
+        }
+      }
+    },
+    "The password is wrong, or the file is damaged.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码错误，或文件已损坏。"
+          }
+        }
+      }
+    },
+    "The text key could not be read from the Keychain, so the backup was not made.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从钥匙串读取原文密钥，备份未生成。"
+          }
+        }
+      }
+    },
+    "This backup contains invalid data and was not imported.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这份备份包含无效数据，未导入。"
+          }
+        }
+      }
+    },
+    "This backup is too large to open.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这份备份过大，无法打开。"
+          }
+        }
+      }
+    },
+    "This backup was made by a newer version of TypeTrace.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这份备份由更新版本的字迹创建。"
+          }
+        }
+      }
+    },
+    "This is not a TypeTrace backup file.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是字迹的备份文件。"
           }
         }
       }
@@ -1167,6 +1827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天"
+          }
+        }
+      }
+    },
+    "Top apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最常用的应用"
           }
         }
       }
@@ -1211,6 +1881,16 @@
         }
       }
     },
+    "TypeTrace only counts characters. Turn on “Record typed text” in Settings to keep what you type, encrypted on this Mac.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字迹目前只统计字数。在设置中开启“记录打字原文”后，才会把你打的字加密保存在这台 Mac 上。"
+          }
+        }
+      }
+    },
     "Typing outside these hours is shown as after-hours on the Workload page.": {
       "localizations": {
         "zh-Hans": {
@@ -1237,6 +1917,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "撤销"
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁"
+          }
+        }
+      }
+    },
+    "Unlock earlier text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁之前的原文"
           }
         }
       }
@@ -1287,6 +1987,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "周末"
+          }
+        }
+      }
+    },
+    "Weekly report": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周报"
           }
         }
       }
@@ -1381,12 +2091,52 @@
         }
       }
     },
+    "Year in review": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度回顾"
+          }
+        }
+      }
+    },
+    "Your data": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的数据"
+          }
+        }
+      }
+    },
+    "Your typed text is locked": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打字原文已锁定"
+          }
+        }
+      }
+    },
     "characters": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "字"
+          }
+        }
+      }
+    },
+    "characters typed this year": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今年打的字"
           }
         }
       }
@@ -1427,6 +2177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "实际打字"
+          }
+        }
+      }
+    },
+    "show the text you typed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示你打过的字"
           }
         }
       }
