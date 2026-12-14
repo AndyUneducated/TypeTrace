@@ -33,7 +33,8 @@
 > covered by 66 test functions. Reading keys and text from other apps needs two
 > macOS permissions that only a person can grant, so capture across real apps
 > and input methods still has to be confirmed on a real Mac
-> (see [Verifying capture](#verifying-capture)). There is no binary release yet.
+> (see [Verifying capture](#verifying-capture)). A preview build is on the
+> [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) page.
 
 ## What it does
 
@@ -270,6 +271,14 @@ TypeTrace sees your keyboard, so the rules are strict and enforced where possibl
 - **Retention.** Text is deleted automatically after a period you choose (default 90 days). Erased text is not restored by later imports.
 
 *Honest scope:* the unlock step (Touch ID or your Mac password) is an in-app gate. Encryption protects your text if the database file is copied or backed up elsewhere; it does not defend against malware already running as you with Keychain access.
+
+## Install
+
+1. Download `TypeTrace-0.9.0.zip` from [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest), unzip it and drag `TypeTrace.app` to Applications.
+2. The first time you open it, macOS blocks it because this build is not notarized by Apple. Open *System Settings → Privacy & Security* and click **Open Anyway** near the bottom.
+3. Grant Input Monitoring and Accessibility when asked.
+
+The download is an ad-hoc signed universal build (Apple silicon and Intel). macOS ties permissions to an app's signature, so **after every update you have to grant the two permissions again**: remove the old TypeTrace entry from the list in System Settings, then add it back. Building from source with your own signing identity avoids that.
 
 ## Build from source
 
