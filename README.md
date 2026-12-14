@@ -274,7 +274,7 @@ TypeTrace sees your keyboard, so the rules are strict and enforced where possibl
 
 ## Install
 
-1. Download `TypeTrace-0.9.2.zip` from [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest), unzip it and drag `TypeTrace.app` to Applications.
+1. Download `TypeTrace-0.9.3.zip` from [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest), unzip it and drag `TypeTrace.app` to Applications.
 2. The first time you open it, macOS blocks it because this build is not notarized by Apple. Open *System Settings → Privacy & Security* and click **Open Anyway** near the bottom.
 3. Grant Input Monitoring and Accessibility when asked.
 

@@ -44,7 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // its own windows is open, so watch windows rather than SwiftUI view lifetimes.
         let center = NotificationCenter.default
         for name in [NSWindow.didBecomeKeyNotification, NSWindow.didBecomeMainNotification,
-                     NSWindow.willCloseNotification] {
+                     NSWindow.willCloseNotification, NSApplication.didUnhideNotification,
+                     NSApplication.didHideNotification] {
             center.addObserver(forName: name, object: nil, queue: .main) { note in
                 let closing = name == NSWindow.willCloseNotification ? note.object as? NSWindow : nil
                 MainActor.assumeIsolated { AppDelegate.updateDock(closing: closing) }
@@ -62,6 +63,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 AppDelegate.updateDock(closing: nil)
             }
         }
+    }
+
+    /// Brings the main window to the front whatever state the app is in: started
+    /// hidden or in the background, window ordered out, or no Dock icon yet.
+    @MainActor static func showMainWindow() {
+        // Next run-loop turn, so a window SwiftUI is just creating exists by then.
+        DispatchQueue.main.async {
+            NSApp.unhide(nil)
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+            for window in NSApp.windows where isAppWindow(window) {
+                if window.isMiniaturized { window.deminiaturize(nil) }
+                window.makeKeyAndOrderFront(nil)
+            }
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        MainActor.assumeIsolated { AppDelegate.showMainWindow() }
+        return true
     }
 
     @MainActor static func isAppWindow(_ window: NSWindow) -> Bool {
@@ -130,7 +151,7 @@ struct MenuBarPanel: View {
             HStack {
                 Button("Open TypeTrace") {
                     openWindow(id: WindowID.main)
-                    NSApp.activate(ignoringOtherApps: true)
+                    AppDelegate.showMainWindow()
                 }
                 .buttonStyle(.borderedProminent)
                 Spacer()

@@ -265,7 +265,7 @@ flowchart LR
 
 ## 安装
 
-1. 在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载 `TypeTrace-0.9.2.zip`，解压后把 `TypeTrace.app` 拖到「应用程序」。
+1. 在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载 `TypeTrace-0.9.3.zip`，解压后把 `TypeTrace.app` 拖到「应用程序」。
 2. 第一次打开时 macOS 会拦截，因为这个构建没有经过 Apple 公证。打开「系统设置 → 隐私与安全性」，在页面底部点击「仍要打开」。
 3. 按提示授予「输入监控」和「辅助功能」两项权限。
 
