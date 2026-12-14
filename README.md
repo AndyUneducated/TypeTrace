@@ -30,7 +30,7 @@
 
 > **Status: 0.9 — feature complete, live capture not yet field-verified.**
 > Everything downstream of the keyboard (engine, storage, analysis, backup) is
-> covered by 66 test functions. Reading keys and text from other apps needs two
+> covered by 68 test functions. Reading keys and text from other apps needs two
 > macOS permissions that only a person can grant, so capture across real apps
 > and input methods still has to be confirmed on a real Mac
 > (see [Verifying capture](#verifying-capture)). A preview build is on the
@@ -274,7 +274,7 @@ TypeTrace sees your keyboard, so the rules are strict and enforced where possibl
 
 ## Install
 
-1. Download `TypeTrace-0.9.0.zip` from [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest), unzip it and drag `TypeTrace.app` to Applications.
+1. Download `TypeTrace-0.9.1.zip` from [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest), unzip it and drag `TypeTrace.app` to Applications.
 2. The first time you open it, macOS blocks it because this build is not notarized by Apple. Open *System Settings → Privacy & Security* and click **Open Anyway** near the bottom.
 3. Grant Input Monitoring and Accessibility when asked.
 

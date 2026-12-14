@@ -28,7 +28,7 @@
 </p>
 
 > **状态：0.9，功能已完成，实时采集尚未经过真机验证。**
-> 键盘之后的全部环节（引擎、存储、分析、备份）都有单元测试覆盖，共 66 个测试函数。
+> 键盘之后的全部环节（引擎、存储、分析、备份）都有单元测试覆盖，共 68 个测试函数。
 > 但读取其他应用的按键和文字需要两项只能由人授予的 macOS 权限，
 > 所以在真实应用和输入法下的采集效果，仍需在真机上确认（见[验证采集](#验证采集)）。
 > 可在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载预览版。
@@ -265,7 +265,7 @@ flowchart LR
 
 ## 安装
 
-1. 在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载 `TypeTrace-0.9.0.zip`，解压后把 `TypeTrace.app` 拖到「应用程序」。
+1. 在 [Releases](https://github.com/AndyUneducated/TypeTrace/releases/latest) 下载 `TypeTrace-0.9.1.zip`，解压后把 `TypeTrace.app` 拖到「应用程序」。
 2. 第一次打开时 macOS 会拦截，因为这个构建没有经过 Apple 公证。打开「系统设置 → 隐私与安全性」，在页面底部点击「仍要打开」。
 3. 按提示授予「输入监控」和「辅助功能」两项权限。
 

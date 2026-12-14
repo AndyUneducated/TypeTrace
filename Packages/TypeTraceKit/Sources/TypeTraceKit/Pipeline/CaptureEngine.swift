@@ -36,6 +36,7 @@ public struct CaptureEngine: Sendable {
         var printableKeys = 0
         var sawDelete = false
         var sawCut = false
+        var sawSelectAll = false
         var sawPaste = false
         var sawUndo = false
         var sawReturn = false
@@ -103,6 +104,7 @@ public struct CaptureEngine: Sendable {
             lastTextKeyCode = e.keyCode
         }
         if e.keyClass == .returnKey && e.shortcut == nil { pending.sawReturn = true }
+        if e.isCommandChord && e.keyCode == 0 { pending.sawSelectAll = true }   // ⌘A
         keyStat.followedByBackspace = 0
         out.keys.append(keyStat)
 
@@ -246,6 +248,11 @@ public struct CaptureEngine: Sendable {
             // Inline pinyin that was already counted as Latin has now turned into
             // Han characters: take the Latin letters back out.
             d.chars.latin -= CharCounts(counting: diff.deleted).latin
+        } else if diff.deleted.count == base.text.count, !pending.sawDelete, !pending.sawCut, !pending.sawSelectAll {
+            // The whole field vanished without a delete key or Select All: the app
+            // emptied it (a chat message was sent, a form was submitted). Sending
+            // often clears the field a moment after Return, so this shows up with
+            // the next key rather than with the Return itself. Not a correction.
         } else if pending.sawDelete || pending.sawCut || pending.printableKeys > 0 {
             d.deletedChars = CharCounts(counting: diff.deleted).total
             deletedText = diff.deleted

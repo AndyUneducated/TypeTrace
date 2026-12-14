@@ -184,6 +184,30 @@ import Testing
         #expect(tally.estimated == 2)
     }
 
+    @Test func fieldClearedShortlyAfterReturnIsNotADeletion() {
+        // The app empties the field only after our post-Return read.
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("")))
+        engine.type(typist.letters("hello"), into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        engine.type([typist.returnKey()], into: &tally)
+        tally.add(engine.snapshot(field("hello")))
+        engine.type(typist.letters("y"), into: &tally)
+        tally.add(engine.snapshot(field("y")))
+        #expect(tally.deleted == 0)
+        #expect(tally.chars == CharCounts(latin: 6))
+    }
+
+    @Test func selectAllThenTypingStillCountsAsDeletion() {
+        var engine = CaptureEngine()
+        var typist = Typist(), tally = Tally()
+        tally.add(engine.focusChanged(to: field("hello")))
+        engine.type([typist.event(0, .command)] + typist.letters("y"), into: &tally)
+        tally.add(engine.snapshot(field("y")))
+        #expect(tally.deleted == 5 && tally.chars == CharCounts(latin: 1))
+    }
+
     @Test func typedAndSentBeforeAnySnapshot() {
         var engine = CaptureEngine()
         var typist = Typist(), tally = Tally()

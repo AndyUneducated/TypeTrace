@@ -362,7 +362,7 @@ common apps, and the pinyin syllable table source.
 All six milestones are implemented and pushed. Differences from the plan above:
 
 - **Not field-verified.** Live capture needs permissions only the owner can
-  grant; it has been exercised with synthetic events (66 test functions) and the
+  grant; it has been exercised with synthetic events (68 test functions) and the
   app has been launched, but not checked against real apps and input methods.
   For that reason no 1.0 release or binary has been published.
 - **Large fields** fall back to the estimate above 65,536 characters instead
