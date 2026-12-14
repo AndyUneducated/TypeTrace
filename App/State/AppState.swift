@@ -122,6 +122,12 @@ final class AppState {
         self.controller = controller
         controller.start(options: options)
         applyRetention()
+        if !defaults.bool(forKey: "didRequestPermissions") {
+            // First launch: bring up both system prompts so nothing has to be hunted for.
+            defaults.set(true, forKey: "didRequestPermissions")
+            if !Permissions.inputMonitoring { Permissions.requestInputMonitoring() }
+            if preciseEnabled && !Permissions.accessibility { Permissions.requestAccessibility() }
+        }
         refreshStatus()
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil,
                                                queue: .main) { [weak self] _ in
